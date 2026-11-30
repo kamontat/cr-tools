@@ -8,7 +8,7 @@ This file is the always-loaded core: what the project is, how to run it, and whe
 
 A Cookie Run combi name is 10 characters, and the game stores only the cookie, relay, pet, and treasure in it. This project packs the rest of a run's configuration — goal, mode, episode (and the tower's floor), boosts, random boost, cookie power+ selections, and starting action — into those 10 characters, plus a browser site for building, saving and reading codes. `README.md` documents the slot format for humans.
 
-The site is being redesigned on [ktemplates/astro](https://github.com/ktemplates/astro). The design is `docs/superpowers/specs/2026-11-19-site-redesign-design.md`; the plans for each piece are in `docs/superpowers/plans/`. The first three pieces (template, language, combi page and Home) are on `main` and in production: the stack, the combi logic, the deploy and the frame (top bar, sidebar, side panel) are in place, Home and Settings are built, and the combi page has its saved list, editor and Share. Piece 4 gives each saved code its rounds, edited in the Run log as a table. Piece 5 puts back up and restore in Settings, whose rows open in place. The redesign is complete: no piece is still to come. Every page, panel and pop-up then took one shared look, Sugar Rush (`docs/superpowers/specs/2026-11-25-sugar-rush-look-design.md`), in five pieces that are all on `main`: tokens and type, the atoms, `Overlay` and `Panel`, the combi page, and Home, Settings and the frame. Every component reads its colours, layers and shapes from `src/styles/tokens.css`, and `tests/styles/look.test.ts` keeps it so, with no exceptions. Thai is the default language, English the alternative (`src/lib/lang.ts`, catalogues in `src/lib/i18n/`). Describe and change the code as it is; read the spec for the design behind it.
+The site is built on [ktemplates/astro](https://github.com/ktemplates/astro) and has three pages, all in production: Home (the latest saved codes and a card per tool), the combi page (the saved list, each code with its rounds, the editor with its Run log, Share) and Settings (language, theme, storage, back up, restore, delete all, about), inside one frame (top bar, sidebar, page gutter). Every page, panel and pop-up shares one look, Sugar Rush: every component reads its colours, layers and shapes from `src/styles/tokens.css`, and `tests/styles/look.test.ts` keeps it so, with no exceptions. Thai is the default language, English the alternative (`src/lib/lang.ts`, catalogues in `src/lib/i18n/`). The design behind the site is in `docs/superpowers/specs/` (`2026-11-19-site-redesign-design.md` for the pages, `2026-11-25-sugar-rush-look-design.md` for the look); describe and change the code as it is.
 
 ## Runtime and stack
 
@@ -70,7 +70,7 @@ Components follow Atomic Design, enforced by `tests/components/atomic.test.ts`: 
 
 ### Where the combi logic lives
 
-`src/lib/combi/` is the whole combi wire format and everything derived from it, with tests in `tests/lib/combi/`. The format does not change in the redesign: `codec.ts`, `catalog.ts`, `loadout.ts` and `full-code.ts` moved here unchanged, and their tests — the exhaustive round-trip over every combi included — carry over. Read the `project-combi-codec` skill before touching any of it.
+`src/lib/combi/` is the whole combi wire format and everything derived from it, with tests in `tests/lib/combi/`, the exhaustive round-trip over every combi included. Read the `project-combi-codec` skill before touching any of it.
 
 ## Hosting
 

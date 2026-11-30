@@ -46,8 +46,7 @@ Layouts are the `project-layouts` skill; routes are the `project-pages` skill.
 | `ShareBox` | organism | `.svelte` | Share, in place where it was pressed (under the editor's code, or in a saved row): the link with its note, the full code, Copy and Share to app. A `Surface` card. Never a pop-up. |
 | `StorageBox`, `BackupBox`, `RestoreBox`, `DeleteAllBox` | organism | `.svelte` | The bodies of Settings' data rows. `StorageBox` (`entries`, `m`, `store`, `refresh`) shows the counts and the storage in use; `BackupBox` (`entries`, `m`) downloads the JSON backup or shows it as text; `RestoreBox` (`store`, `entries`, `m`, `onrestored`) restores from the clipboard, a file, a link or pasted text after a preview; `DeleteAllBox` (`store`, `count`, `m`, `ondeleted`) asks in a danger `Overlay` dialog that starts on Cancel, then clears the list. |
 
-The redesign spec (`docs/superpowers/specs/2026-11-19-site-redesign-design.md`) lists the
-components still to come and their tiers; the rules below are what every one follows.
+The rules below are what every component follows.
 
 ### Panel
 
@@ -278,8 +277,8 @@ const { variant = "primary", type = "button", ...attrs } = Astro.props
 Name a section, panel, dialog, form, header, aside, main or element id after what it does —
 never "cookie", "consent" or "gdpr". Content blockers hide consent banners with generic
 cosmetic rules: EasyList Cookie, Fanboy's lists and AdGuard's cookie-notice list all carry
-`###panel-cookies`, so under uBlock Origin, AdGuard or Brave the old site's Cookies tab
-(`#panel-cookies`) painted as nothing at all while every test and headless check passed. On a
+`###panel-cookies`, so under uBlock Origin, AdGuard or Brave a tab panel with the id `#panel-cookies` paints as
+nothing at all while every test and headless check passes. On a
 site about Cookie Run the word is tempting everywhere; a panel listing cookies is
 `#panel-roles` or similar. No headless test catches this, so review for it, and check a
 preview with a blocker on when a new region appears.
@@ -402,4 +401,4 @@ Nothing renders in a real browser, so no test proves a component is styled: happ
 not resolve inherited custom properties or lay anything out. The browser is the only check
 for colour, spacing and layout — at 390px and on a wide screen — so list those as preview
 checks in the PR. Check WebKit (iOS Safari) as well as Chromium for anything with a grid of
-buttons or a sticky or fixed element; the old site hit WebKit-only layout bugs in both.
+buttons or a sticky or fixed element; both have WebKit-only layout bugs.

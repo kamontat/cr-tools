@@ -18,9 +18,8 @@ size or "just" are not permission. When they do skip one, say which in the PR te
 
 ## The base branch
 
-Every change branches from `origin/main` and its PR targets `main`. (The redesign's
-long-lived `redesign` branch merged into `main` on 2026-11-22 and is gone; the remaining
-redesign pieces target `main` too.) Below, `<base>` is `main`.
+Every change branches from `origin/main` and its PR targets `main`. Below, `<base>` is
+`main`.
 
 ## GitHub account
 
