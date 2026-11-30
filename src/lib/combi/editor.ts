@@ -113,16 +113,6 @@ export function episodeName(draft: Draft): string {
 	return EPISODE_LABELS[draft.full.combi.episode]
 }
 
-/** What the episode leaves out, said under Episode, where the tab it switches off cannot say it. */
-export function episodeNote(draft: Draft, m: Messages): string {
-	const limits = limitsFor(draft)
-	const name = episodeName(draft)
-	const notes: string[] = []
-	if (!limits.boosts) notes.push(m.combi.editor.takesNoBoosts(name))
-	if (!limits.treasures) notes.push(m.combi.editor.takesNoTreasures(name))
-	return notes.join(" ")
-}
-
 /** Which tab owns each group of the code's characters; a group not here (version, separator, reserved) is inert. */
 const JUMP_TABS: Readonly<Record<string, TabName>> = {
 	mode: "main",

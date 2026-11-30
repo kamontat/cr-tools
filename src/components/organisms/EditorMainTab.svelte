@@ -18,7 +18,7 @@ import {
 	setMode,
 	verdictOf,
 } from "#lib/combi/draft"
-import { ASSET_BASE, episodeNote, verdictText } from "#lib/combi/editor"
+import { ASSET_BASE, verdictText } from "#lib/combi/editor"
 import { EPISODE_LABELS } from "#lib/combi/labels"
 
 interface Props {
@@ -79,8 +79,7 @@ function floorInput(event: Event) {
 	id="{uid}-episode"
 	label={m.combi.describe.fields.episode}
 	help={m.combi.help.episode}
-	helpLabel={m.combi.editor.help}
-	note={episodeNote(draft, m)}>
+	helpLabel={m.combi.editor.help}>
 	<div class="episodes">
 		{#each episodes as episode (episode.value)}
 			<button

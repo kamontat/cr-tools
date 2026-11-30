@@ -350,8 +350,6 @@ export const en = {
 			sections: "Editor sections",
 			verdictSemi: (reasons: string) => `Plays as semi-auto because of ${reasons}.`,
 			reasonsJoin: ", ",
-			takesNoBoosts: (episode: string) => `${episode} takes no boosts.`,
-			takesNoTreasures: (episode: string) => `${episode} takes no treasures.`,
 			noRelay: (episode: string) => `${episode} has no relay.`,
 			relayReason: "a relay cookie",
 			roles: "Pick for",

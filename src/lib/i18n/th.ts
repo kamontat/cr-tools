@@ -334,8 +334,6 @@ export const th: Messages = {
 			sections: "ส่วนของตัวแก้ไข",
 			verdictSemi: (reasons: string) => `เป็นกึ่งออโต้เพราะมี ${reasons}`,
 			reasonsJoin: ", ",
-			takesNoBoosts: (episode: string) => `${episode} ไม่ใช้บูสต์`,
-			takesNoTreasures: (episode: string) => `${episode} ไม่ใช้สมบัติ`,
 			noRelay: (episode: string) => `${episode} ไม่มีคุกกี้รีเลย์`,
 			relayReason: "คุกกี้รีเลย์",
 			roles: "เลือกให้",
