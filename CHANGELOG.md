@@ -2,6 +2,31 @@
 
 What changed in this project and why, newest first.
 
+## 2026-11-30: Sugar Rush Home, Settings and frame, and a confirm dialog for Delete all
+
+### Improvements
+
+- Settings rows are each a `Surface` row, stacked apart; an open row's body sits under a
+  dashed divider, and its text boxes and the restore preview are sunken.
+- Delete all asks in a red confirm dialog that starts on Cancel, instead of asking for a
+  typed word. Cancel and Escape keep the codes.
+- Home's latest saved codes are `Surface` cards with the code as `CodeTiles` and the
+  shared `Button` for Copy. Tool cards have the ink outline and shadow and lift on hover.
+- The top bar and the sidebar have the ink edge, the page title is set in Mitr, and the
+  sidebar drawer casts the pop shadow instead of a hardcoded colour.
+- The editor no longer shows a line under Mode for a full auto run, or a note under
+  Episode for an episode that takes no boosts or treasures: the mode and the disabled tabs
+  already say so. The semi-auto line, which names what needs a hand, stays.
+- Every file reads its colours, layers and shapes from the tokens, so the look test's
+  allow-list is gone.
+
+### Decisions
+
+- Delete all confirms in an `Overlay` dialog, answering the Sugar Rush spec's open
+  question; the typed word was dropped because the danger dialog is the confirmation.
+- `ToolCard` draws a `Surface` card's look itself rather than using `Surface`, because a
+  link card in an `.astro` file cannot be the Svelte component.
+
 ## 2026-11-27: Sugar Rush buttons, choices, tabs and notices, one pop-up for every panel, and the combi page
 
 ### BREAKING CHANGES
