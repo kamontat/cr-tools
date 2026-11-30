@@ -244,8 +244,7 @@ one `round=` parameter (`roundsInHash`). Links made before rounds carry
 `&money=12000-15000&time=245` instead; `roundsInHash` reads those as rounds when there is no
 `round=`, and they must keep opening: a shared link never stops working. Every storage call takes the `Storage` as an argument and is wrapped,
 so a browser that refuses storage still works for that visit. `state.ts` also holds the
-editor's open tab (`combi-name:tab`, which `CombiEditor` reads and writes) and the
-full-code switch (`combi-name:full-code`), which nothing reads now.
+editor's open tab (`combi-name:tab`, which `CombiEditor` reads and writes).
 
 `saved.ts` is the saved list under `combi-name:saved:v2`: `{ code, description, rounds?,
 savedAt }` entries, newest first, one per code — the code is the entry's identity, so saving
