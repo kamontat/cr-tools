@@ -19,10 +19,9 @@ A page holds the copy and data; layouts (`project-layouts` skill) arrange it, an
 
 Every page renders in `AppLayout` (the frame: top bar, sidebar, environment line and the
 page gutter). Home shows the title, a one-line intro, the `HomeSaved` island (the latest three saved codes, hidden when there are none, `client:only="svelte"`) and a `ToolCard` per registered tool;
-Settings renders the `SettingsApp` island (Appearance and About); the combi page renders its
-heading and the `CombiApp` island (the saved list, the editor, Share), in `AppLayout`'s `wide`
-wrapper. The redesign spec (`docs/superpowers/specs/2026-11-19-site-redesign-design.md`)
-describes what it becomes.
+Settings renders the `SettingsApp` island (Appearance, the saved codes' data, About); the
+combi page renders its heading and the `CombiApp` island (the saved list, the editor, Share),
+in `AppLayout`'s `wide` wrapper.
 
 ## How routes map
 

@@ -18,7 +18,7 @@ deploy.
 
 - `output: "static"` — no server code, no adapter. Adding an adapter or `output: "server"`
   turns the deploy into a Worker script, which `wrangler.jsonc` is not set up for, and the
-  redesign's constraints rule it out.
+  site spec's constraints rule it out.
 - `build.format: "directory"` — `combi-name/index.astro` becomes
   `dist/combi-name/index.html`, served at `/combi-name/`. This differs from the template's
   `"file"` on purpose: links people already shared look like `/combi-name/#CODE?note=…`, and

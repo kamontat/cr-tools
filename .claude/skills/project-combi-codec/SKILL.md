@@ -9,9 +9,8 @@ The combi logic is framework-free TypeScript in `src/lib/combi/`, imported as
 `#lib/combi/<module>`, with its tests in `tests/lib/combi/`. None of it touches the DOM, and
 none of it imports from `src/components/`, `src/layouts/` or `src/pages/`. The combi page
 (`src/pages/combi-name/index.astro`, with `CombiApp` and the organisms around it) uses these
-modules; the redesign spec (`docs/superpowers/specs/2026-11-19-site-redesign-design.md`)
-describes the design. `backup.ts` is the combi page's part of the site backup, and never touches the wire format. The wire format does not change in the redesign: `codec.ts`,
-`catalog.ts`, `loadout.ts` and `full-code.ts` moved here without behaviour changes.
+modules; the site spec (`docs/superpowers/specs/2026-11-19-site-redesign-design.md`)
+describes the design. `backup.ts` is the combi page's part of the site backup, and never touches the wire format.
 
 ## The character tables are the source of truth
 
@@ -243,10 +242,10 @@ the note is base64url of its UTF-8 bytes, so no space, `+` or `%` gives a chat a
 cut the link, and a value that does not read is no note (`noteInHash`); each round rides as
 one `round=` parameter (`roundsInHash`). Links made before rounds carry
 `&money=12000-15000&time=245` instead; `roundsInHash` reads those as rounds when there is no
-`round=`, and they must keep opening — it is one of the redesign's anti-goals. Every storage call takes the `Storage` as an argument and is wrapped,
+`round=`, and they must keep opening: a shared link never stops working. Every storage call takes the `Storage` as an argument and is wrapped,
 so a browser that refuses storage still works for that visit. `state.ts` also holds the
-current page's tab and full-code keys (`combi-name:tab`, `combi-name:full-code`), which the
-redesign may drop.
+editor's open tab (`combi-name:tab`, which `CombiEditor` reads and writes) and the
+full-code switch (`combi-name:full-code`), which nothing reads now.
 
 `saved.ts` is the saved list under `combi-name:saved:v2`: `{ code, description, rounds?,
 savedAt }` entries, newest first, one per code — the code is the entry's identity, so saving
