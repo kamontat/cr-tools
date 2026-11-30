@@ -2,8 +2,8 @@ import { expect, test } from "vitest"
 
 import { anyIdFor, optionsFor } from "#lib/combi/catalog"
 import { newDraft, setEpisode, setMode, setRandomBoost, setRole } from "#lib/combi/draft"
-import { canJump, entryOptions, episodeNote, jumpTab, verdictText } from "#lib/combi/editor"
-import { EPISODE_LABELS, RANDOM_BOOST_LABELS } from "#lib/combi/labels"
+import { canJump, entryOptions, jumpTab, verdictText } from "#lib/combi/editor"
+import { RANDOM_BOOST_LABELS } from "#lib/combi/labels"
 import { en } from "#lib/i18n/en"
 
 test("a picker lists Any first, then the live entries", () => {
@@ -20,21 +20,14 @@ test("a carried id the list does not offer is appended, once", () => {
 	expect(options.some((option) => option.id === anyIdFor("pets"))).toBe(false)
 })
 
-test("the verdict is empty by hand, full auto alone, and names what needs a hand", () => {
+test("the verdict is empty by hand and on full auto, and names what needs a hand", () => {
 	expect(verdictText(newDraft(), en)).toBe("")
 	const auto = setMode(newDraft(), "auto")
-	expect(verdictText(auto, en)).toBe(en.combi.editor.verdictAuto)
+	// The mode already says auto; a line repeating it is noise.
+	expect(verdictText(auto, en)).toBe("")
 	const semi = setRole(setRandomBoost(auto, "doubleCoins"), "relay", "01")
 	expect(verdictText(semi, en)).toBe(
 		en.combi.editor.verdictSemi(`${RANDOM_BOOST_LABELS.doubleCoins}, ${en.combi.editor.relayReason}`),
-	)
-})
-
-test("the episode note says what the episode leaves out", () => {
-	expect(episodeNote(newDraft(), en)).toBe("")
-	const name = EPISODE_LABELS.specialExp
-	expect(episodeNote(setEpisode(newDraft(), "specialExp"), en)).toBe(
-		`${en.combi.editor.takesNoBoosts(name)} ${en.combi.editor.takesNoTreasures(name)}`,
 	)
 })
 

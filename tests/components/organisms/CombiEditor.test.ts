@@ -72,11 +72,12 @@ test("the five tabs and their panels are present", () => {
 	expect(screen.getByRole("tabpanel", { name: t.main })).toBeTruthy()
 })
 
-test("picking Special Episode 1 disables Boosts and shows its note", async () => {
+test("picking Special Episode 1 disables Boosts, with no note under Episode", async () => {
 	setup()
 	await fireEvent.click(screen.getByRole("button", { name: EPISODE_LABELS.special1 }))
 	expect((tab(en.combi.editor.tabs.boosts) as HTMLButtonElement).disabled).toBe(true)
-	expect(screen.getByText(en.combi.editor.takesNoBoosts(EPISODE_LABELS.special1), { exact: false })).toBeTruthy()
+	// The disabled tab says it; a line under Episode repeating it is noise.
+	expect(screen.queryByText(/takes no boosts/i)).toBeNull()
 })
 
 test("the help toggle shows the mode's help", async () => {
@@ -108,8 +109,8 @@ const roleChip = (field: string) => screen.getByRole("button", { name: new RegEx
 const pickerOf = (field: string) => screen.getAllByRole("group", { name: field }).at(-1) as HTMLElement
 
 test("choosing a relay on an auto run shows the semi-auto verdict", async () => {
-	setup(setMode(newDraft(), "auto"))
-	expect(screen.getByText(en.combi.editor.verdictAuto)).toBeTruthy()
+	const { container } = setup(setMode(newDraft(), "auto"))
+	expect(container.querySelector(".verdict")?.textContent).toBe("")
 	await fireEvent.click(tab(en.combi.editor.tabs.cookies))
 	await fireEvent.click(roleChip(en.combi.describe.fields.relay))
 	const options = within(pickerOf(en.combi.describe.fields.relay)).getAllByRole("button", { pressed: false })
