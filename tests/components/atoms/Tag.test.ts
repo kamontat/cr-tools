@@ -26,3 +26,14 @@ test("the tone is a class: muted, outlined or filled", async () => {
 	expect(tag()?.classList.contains("outlined")).toBe(true)
 	expect(tag()?.classList.contains("filled")).toBe(false)
 })
+
+test("a mode tone colours the tag by its mode: manual, auto or semi-auto", async () => {
+	const { rerender } = render(Tag, { props: { children, tone: "manual" } })
+	const tag = () => screen.getByText("Tower").parentElement
+	expect(tag()?.classList.contains("manual")).toBe(true)
+	await rerender({ tone: "auto" })
+	expect(tag()?.classList.contains("auto")).toBe(true)
+	await rerender({ tone: "semiauto" })
+	expect(tag()?.classList.contains("semiauto")).toBe(true)
+	expect(tag()?.classList.contains("auto")).toBe(false)
+})

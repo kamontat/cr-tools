@@ -26,6 +26,13 @@
 	--evolved: #4ade80;
 	--blessed: #ffd23f;
 	--env: transparent;
+	/* Each run mode's colour, and the text on it: manual pink, auto mint, semi-auto yellow. */
+	--mode-manual: var(--accent);
+	--on-mode-manual: var(--on-accent);
+	--mode-auto: var(--secondary);
+	--on-mode-auto: var(--on-pick);
+	--mode-semiauto: var(--pick);
+	--on-mode-semiauto: var(--on-pick);
 
 	/* Type. Every face covers Thai, except the monospace, which only sets codes. */
 	--font-head: "Mitr", "IBM Plex Sans Thai", system-ui, sans-serif;

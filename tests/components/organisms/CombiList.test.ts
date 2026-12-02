@@ -66,6 +66,8 @@ test("a collapsed row shows the code, then the mode, episode and goals as badges
 		[...row.querySelectorAll(".head .badges .tag")].map((badge) => badge.textContent?.trim())
 	expect(badges(score)).toEqual([en.combi.modes.manual, en.combi.describe.anyEpisode, en.combi.goals.score])
 	expect(badges(money)).toEqual([en.combi.modes.manual, en.combi.describe.anyEpisode, en.combi.goals.money])
+	// The mode badge wears its mode's colour.
+	expect(score.querySelector(".head .badges .tag")?.classList.contains("manual")).toBe(true)
 	expect(score.textContent).not.toContain("Score farm")
 	const stats = (row: HTMLElement) =>
 		[...(row.querySelector(".head .stats")?.children ?? [])].map(
@@ -372,6 +374,20 @@ test("each line of an open row opens the entry on its own tab", async () => {
 		await fireEvent.click(within(row).getByRole("button", { name: en.combi.list.editSection(label, game) }))
 		expect(onopen).toHaveBeenLastCalledWith(entries[0], tab)
 	}
+})
+
+test("each mode's badge and Run-line pill carry its own colour", async () => {
+	const autoCode = full({ cookie: "01" }, { goals: ["money"], mode: "auto" })
+	const semiCode = full({ cookie: "06" }, { goals: ["money"], mode: "auto", action: "jumpAtStart" })
+	setup([
+		{ code: autoCode, description: "", savedAt: 1 },
+		{ code: semiCode, description: "", savedAt: 2 },
+	])
+	const modeTag = (code: string) => rowOf(code).querySelector(".head .badges .tag")
+	expect(modeTag(autoCode)?.classList.contains("auto")).toBe(true)
+	expect(modeTag(semiCode)?.classList.contains("semiauto")).toBe(true)
+	await expand(autoCode)
+	expect(rowOf(autoCode).querySelector(".details .pill")?.classList.contains("auto")).toBe(true)
 })
 
 test("Thai by default", () => {

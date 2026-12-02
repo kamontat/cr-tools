@@ -143,6 +143,7 @@ const runOf = (code: string) => {
 	const { combi } = full
 	return {
 		mode: m.combi.modes[combi.mode],
+		modeKey: combi.mode,
 		goals: goalsText(combi.goals, m),
 		goalNames: combi.goals.map((goal) => m.combi.goals[goal]),
 		episode: episodeText(combi.episode, m),
@@ -278,7 +279,7 @@ const remove = (entry: SavedCode) => {
 								<!-- Open, the Run line says it all, and the note shows whole. -->
 							{:else if run !== null}
 								<span class="badges">
-									<Tag tone="filled">{run.mode}</Tag>
+									<Tag tone={run.modeKey}>{run.mode}</Tag>
 									<Tag tone="outlined">{run.episode}</Tag>
 									{#each run.goalNames as name (name)}
 										<Tag>{name}</Tag>
@@ -351,7 +352,7 @@ const remove = (entry: SavedCode) => {
 									{#if run === null}
 										<span class="muted">{none}</span>
 									{:else}
-										<span class="pill">{run.mode}</span>
+										<span class="pill {run.modeKey}">{run.mode}</span>
 										<span class="sep" aria-hidden="true">·</span>
 										<span>{run.goals}</span>
 										<span class="sep" aria-hidden="true">·</span>
@@ -825,7 +826,7 @@ const remove = (entry: SavedCode) => {
 	letter-spacing: 0.08em;
 }
 
-/* The second line: what the run is, most important first: the mode (filled), the episode (outlined), then every goal (muted). */
+/* The second line: what the run is, most important first: the mode (filled in its colour), the episode (outlined), then every goal (muted). */
 .badges {
 	display: flex;
 	flex-flow: row wrap;
@@ -915,13 +916,27 @@ const remove = (entry: SavedCode) => {
 	color: var(--muted);
 }
 
+/* The mode, filled in its own colour, as its badge is. */
 .pill {
 	padding: 1px 8px;
-	border: var(--border) solid var(--accent);
+	border: var(--border) solid var(--mode-manual);
 	border-radius: var(--radius-ctl);
-	color: var(--accent);
+	background: var(--mode-manual);
+	color: var(--on-mode-manual);
 	font-size: 0.8125rem;
 	font-weight: 600;
+}
+
+.pill.auto {
+	border-color: var(--mode-auto);
+	background: var(--mode-auto);
+	color: var(--on-mode-auto);
+}
+
+.pill.semiauto {
+	border-color: var(--mode-semiauto);
+	background: var(--mode-semiauto);
+	color: var(--on-mode-semiauto);
 }
 
 .with-art {
