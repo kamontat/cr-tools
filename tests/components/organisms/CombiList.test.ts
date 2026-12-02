@@ -104,13 +104,13 @@ test("a collapsed row shows the code, then the mode, episode and goals as badges
 	expect(rowOf(scoreCode).textContent).toMatch(/Score farm\s*second line/)
 })
 
-test("a collapsed row's averages are whole numbers, only for the code's goals, and time reads as minutes and seconds", () => {
+test("a collapsed row's averages are rounded, only for the code's goals, and time reads as minutes and seconds", () => {
 	const code = full({}, { goals: ["box"] })
-	setup([{ code, description: "", rounds: [{ boxes: 3, score: 10, time: 125 }, { score: 15 }], savedAt: 1 }])
+	setup([{ code, description: "", rounds: [{ boxes: 3, score: 10, time: 124 }, { score: 15 }], savedAt: 1 }])
 	const stats = rowOf(code).querySelector(".head .stats")?.textContent ?? ""
 	expect(stats).toMatch(new RegExp(`${en.combi.editor.statLabels.boxes}\\s*3`))
 	expect(stats).not.toContain(en.combi.editor.statLabels.score)
-	expect(stats).toMatch(new RegExp(`${en.combi.list.time}\\s*2:05`))
+	expect(stats).toMatch(new RegExp(`${en.combi.list.time}\\s*2:00`))
 	setup([{ code: moneyCode, description: "", rounds: [{ money: 5 }], savedAt: 1 }])
 	expect(document.body.textContent).toContain(en.combi.list.rounds(1))
 })

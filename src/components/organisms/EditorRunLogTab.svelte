@@ -9,7 +9,7 @@ import { untrack } from "svelte"
 import Field from "#components/molecules/Field.svelte"
 import { addRound, removeRound, setNote, setRoundValue } from "#lib/combi/draft"
 import { issueText } from "#lib/combi/issues"
-import { averageOf, parseRoundValue } from "#lib/combi/rounds"
+import { averageOf, parseRoundValue, roundAverage } from "#lib/combi/rounds"
 import { DESCRIPTION_MAX } from "#lib/combi/saved"
 import { STAT_FIELDS, type StatField } from "#lib/combi/stats"
 
@@ -155,7 +155,7 @@ const average = $derived(averageOf(draft.rounds))
 					<tr>
 						<th scope="row" class="number">{m.combi.list.average}</th>
 						{#each STAT_FIELDS as field (field)}
-							<td>{average[field] === undefined ? "" : whole.format(average[field])}</td>
+							<td>{average[field] === undefined ? "" : whole.format(roundAverage(field, average[field]))}</td>
 						{/each}
 						<td></td>
 					</tr>

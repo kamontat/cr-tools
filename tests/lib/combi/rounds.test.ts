@@ -7,6 +7,7 @@ import {
 	readRoundLine,
 	readRoundParam,
 	readRounds,
+	roundAverage,
 	roundParam,
 	roundsFromStats,
 } from "#lib/combi/rounds"
@@ -26,6 +27,34 @@ describe("roundsFromStats", () => {
 	test("stats with no range at all give one round", () => {
 		expect(roundsFromStats({ time: 245 })).toEqual([{ time: 245 }])
 		expect(roundsFromStats({ money: { min: 5, max: 5 }, boxes: { min: 0, max: 0 } })).toEqual([{ money: 5, boxes: 0 }])
+	})
+})
+
+describe("roundAverage", () => {
+	test("score rounds to the nearest million", () => {
+		expect(roundAverage("score", 12_499_999)).toBe(12_000_000)
+		expect(roundAverage("score", 12_500_000)).toBe(13_000_000)
+	})
+
+	test("money keeps three significant digits", () => {
+		expect(roundAverage("money", 511_999)).toBe(512_000)
+		expect(roundAverage("money", 11_149)).toBe(11_100)
+		expect(roundAverage("money", 999)).toBe(999)
+	})
+
+	test("exp keeps two significant digits", () => {
+		expect(roundAverage("exp", 1_149)).toBe(1_100)
+		expect(roundAverage("exp", 52_500)).toBe(53_000)
+		expect(roundAverage("exp", 47)).toBe(47)
+	})
+
+	test("time rounds to the nearest ten seconds", () => {
+		expect(roundAverage("time", 124)).toBe(120)
+		expect(roundAverage("time", 125)).toBe(130)
+	})
+
+	test("boxes stay as they are", () => {
+		expect(roundAverage("boxes", 7)).toBe(7)
 	})
 })
 

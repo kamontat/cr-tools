@@ -18,7 +18,7 @@ import { type EntryKind, imageFor, isAnyId, kindFor, labelFor, nameFor } from ".
 import { ALL_EPISODES, ALL_GOALS, limitsOf } from "./codec"
 import { levelText } from "./describe"
 import { combiSectionOf, decodeFull } from "./full-code"
-import { averageOf } from "./rounds"
+import { averageOf, roundAverage } from "./rounds"
 import { STAT_FIELDS, type StatField } from "./stats"
 
 /** What the list can sort by. Each has its natural order, which `reverse` flips. */
@@ -368,7 +368,7 @@ const GOAL_STATS: Readonly<Record<Goal, Exclude<StatField, "time">>> = {
 export type RowStat = { field: StatField; value: number | null }
 
 /**
- * What a row measures: the average the entry's rounds reached for each goal its code
+ * What a row measures: the average, rounded by `roundAverage`, the entry's rounds reached for each goal its code
  * aims for, in the code's goal order, then time. Each is listed whether or not a round
  * noted it, so a row always shows the same stats for the same goals. With `all`, every
  * other stat a round noted comes between the goals' and time, in `STAT_FIELDS` order.
@@ -380,7 +380,10 @@ export function rowStats(entry: SavedCode, all = false): RowStat[] {
 		? STAT_FIELDS.filter((field) => field !== "time" && !goals.includes(field) && average[field] !== undefined)
 		: []
 	const fields: StatField[] = [...goals, ...others, "time"]
-	return fields.map((field) => ({ field, value: average[field] ?? null }))
+	return fields.map((field) => {
+		const value = average[field]
+		return { field, value: value === undefined ? null : roundAverage(field, value) }
+	})
 }
 
 export type RowIcon = { src: string | null; name: string; round?: true; more?: number }

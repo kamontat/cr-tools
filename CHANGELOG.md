@@ -2,6 +2,19 @@
 
 What changed in this project and why, newest first.
 
+## 2026-12-02: Rounded averages
+
+### Improvements
+
+- Averages on a saved row and in the Run log's Average row are rounded to the digits
+  that matter: score to the nearest million, money to three significant digits (511,999
+  reads 512,000), exp to two (1,149 reads 1,100), time to ten seconds. Boxes stay whole.
+
+### Decisions
+
+- Only what is shown is rounded: sorting still ranks by the exact average, so codes
+  that show the same number keep their true order.
+
 ## 2026-12-02: Sort saved codes by episode, and a colour for each mode
 
 ### Features

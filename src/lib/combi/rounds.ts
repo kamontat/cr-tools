@@ -89,6 +89,34 @@ export function averageOf(rounds: readonly Round[]): Round {
 	return average
 }
 
+/** Rounds `value` to `digits` significant digits; a value with no more digits than that stays. */
+function significant(value: number, digits: number): number {
+	const length = Math.floor(Math.log10(Math.abs(value))) + 1
+	if (!Number.isFinite(length) || length <= digits) return value
+	const step = 10 ** (length - digits)
+	return Math.round(value / step) * step
+}
+
+/**
+ * An average as a row shows it, rounded to what a player compares: score to
+ * the million, money to three significant digits, exp to two, time to ten
+ * seconds; boxes stay whole. Sorting keeps the exact average.
+ */
+export function roundAverage(field: StatField, value: number): number {
+	switch (field) {
+		case "score":
+			return Math.round(value / 1_000_000) * 1_000_000
+		case "money":
+			return significant(value, 3)
+		case "exp":
+			return significant(value, 2)
+		case "time":
+			return Math.round(value / 10) * 10
+		default:
+			return value
+	}
+}
+
 /** Splits `a=b c=d` style text into a round; null when any part does not read. */
 function roundOf(entries: readonly [string, string][]): Round | null {
 	const round: RoundDraft = {}
