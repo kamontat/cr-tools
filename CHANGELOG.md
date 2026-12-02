@@ -2,6 +2,21 @@
 
 What changed in this project and why, newest first.
 
+## 2026-12-02: Sort saved codes by episode, and a colour for each mode
+
+### Features
+
+- The saved list sorts by episode: codes are grouped in the game's episode order, newest
+  first within each episode. Reverse order flips the episodes, and a code that no longer
+  reads stays last either way.
+
+### Improvements
+
+- The mode badge on a saved row, and the mode in an open row's Run line, are filled in
+  their mode's colour: manual pink, auto mint, semi-auto yellow. The colours come from the
+  new `--mode-*` and `--on-mode-*` tokens, and `Tag` takes `manual`, `auto` and `semiauto`
+  as tones.
+
 ## 2026-11-30: Sugar Rush Home, Settings and frame, and a confirm dialog for Delete all
 
 ### Improvements

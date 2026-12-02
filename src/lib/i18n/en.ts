@@ -24,6 +24,7 @@ const mostFirst = { natural: "Highest first", reversed: "Lowest first" }
 const orders: Record<SortKey, { natural: string; reversed: string }> = {
 	saved: { natural: "Newest first", reversed: "Oldest first" },
 	goal: mostFirst,
+	episode: { natural: "Game order", reversed: "Reverse order" },
 	score: mostFirst,
 	money: mostFirst,
 	exp: mostFirst,
@@ -264,6 +265,7 @@ export const en = {
 			sorts: {
 				saved: "Date saved",
 				goal: "Its goal",
+				episode: "Episode",
 				score: "Average score",
 				money: "Average money",
 				exp: "Average exp",

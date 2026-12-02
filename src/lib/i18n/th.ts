@@ -8,6 +8,7 @@ const mostFirst = { natural: "มากไปน้อย", reversed: "น้อ
 const orders: Record<SortKey, { natural: string; reversed: string }> = {
 	saved: { natural: "ใหม่ก่อน", reversed: "เก่าก่อน" },
 	goal: mostFirst,
+	episode: { natural: "ตามลำดับด่าน", reversed: "ย้อนลำดับด่าน" },
 	score: mostFirst,
 	money: mostFirst,
 	exp: mostFirst,
@@ -249,6 +250,7 @@ export const th: Messages = {
 			sorts: {
 				saved: "วันที่บันทึก",
 				goal: "ตามเป้าหมาย",
+				episode: "ด่าน",
 				score: "คะแนนเฉลี่ย",
 				money: "เหรียญเฉลี่ย",
 				exp: "Exp เฉลี่ย",

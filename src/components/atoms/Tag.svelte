@@ -1,9 +1,13 @@
 <script lang="ts">
 import type { Snippet } from "svelte"
+import type { Mode } from "#lib/combi/codec"
 
 interface Props {
-	/** `muted` is the default; `outlined` and `filled` stand out more, most important first. */
-	tone?: "muted" | "outlined" | "filled"
+	/**
+	 * `muted` is the default; `outlined` and `filled` stand out more, most important first.
+	 * A mode (`manual`, `auto`, `semiauto`) is filled in that mode's colour.
+	 */
+	tone?: "muted" | "outlined" | "filled" | Mode
 	children: Snippet
 }
 
@@ -38,5 +42,23 @@ let { tone = "muted", children }: Props = $props()
 	border-color: var(--text);
 	background: var(--text);
 	color: var(--bg);
+}
+
+.manual {
+	border-color: var(--mode-manual);
+	background: var(--mode-manual);
+	color: var(--on-mode-manual);
+}
+
+.auto {
+	border-color: var(--mode-auto);
+	background: var(--mode-auto);
+	color: var(--on-mode-auto);
+}
+
+.semiauto {
+	border-color: var(--mode-semiauto);
+	background: var(--mode-semiauto);
+	color: var(--on-mode-semiauto);
 }
 </style>
