@@ -123,6 +123,17 @@ test("its goal groups codes by their first goal, in goal order, best average fir
 	expect(sorted(list, "goal", true)).toEqual([score, smallMoney, bigMoney, bare, box, bad])
 })
 
+test("episode groups codes in episode order, newest first in each; reversed flips the episodes, a bad code stays last", () => {
+	const anyOld = entry(full({}, { episode: "any" }), { savedAt: 1 })
+	const anyNew = entry(full({ cookie: "01" }, { episode: "any" }), { savedAt: 5 })
+	const one = entry(full({}, { episode: "episode1" }), { savedAt: 2 })
+	const tower = entry(full({}, { episode: "special2" }), { savedAt: 3 })
+	const bad = entry("not-a-code-at-all-x", { savedAt: 9 })
+	const list = [bad, tower, anyOld, one, anyNew]
+	expect(sorted(list, "episode")).toEqual([anyNew, anyOld, one, tower, bad])
+	expect(sorted(list, "episode", true)).toEqual([tower, one, anyNew, anyOld, bad])
+})
+
 test("code sorts by the 10 characters, then the full code; reversed Z–A", () => {
 	const x = entry(full({ cookie: "01" }))
 	const y = entry(full({ cookie: "06" }))
@@ -254,7 +265,7 @@ test("list sort is remembered with its order; the old sorts read as their new on
 	expect(readListSort(storage("bogus"))).toEqual(DEFAULT_SORT)
 	expect(readListSort(storage("money:bogus"))).toEqual(DEFAULT_SORT)
 	expect(readListSort(null)).toEqual(DEFAULT_SORT)
-	expect(SORT_KEYS).toEqual(["saved", "goal", "score", "money", "exp", "boxes", "time", "rounds", "code"])
+	expect(SORT_KEYS).toEqual(["saved", "goal", "episode", "score", "money", "exp", "boxes", "time", "rounds", "code"])
 	expect(LIST_SORT_KEY).toBe("combi-name:list-sort")
 })
 

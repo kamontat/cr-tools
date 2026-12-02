@@ -22,7 +22,18 @@ import { averageOf } from "./rounds"
 import { STAT_FIELDS, type StatField } from "./stats"
 
 /** What the list can sort by. Each has its natural order, which `reverse` flips. */
-export const SORT_KEYS = ["saved", "goal", "score", "money", "exp", "boxes", "time", "rounds", "code"] as const
+export const SORT_KEYS = [
+	"saved",
+	"goal",
+	"episode",
+	"score",
+	"money",
+	"exp",
+	"boxes",
+	"time",
+	"rounds",
+	"code",
+] as const
 export type SortKey = (typeof SORT_KEYS)[number]
 export type ListSort = { key: SortKey; reverse: boolean }
 
@@ -99,11 +110,19 @@ function goalGroup(entry: SavedCode): number {
 	return goal === undefined ? ALL_GOALS.length : ALL_GOALS.indexOf(goal)
 }
 
+/** Where "episode" puts an entry's group: its episode's place in `ALL_EPISODES`, or null for a code that does not read. */
+function episodeGroup(entry: SavedCode): number | null {
+	const episode = rowEpisode(entry.code)
+	return episode === null ? null : ALL_EPISODES.indexOf(episode)
+}
+
 /**
  * The list in a sort's order. Date saved, a stat and rounds put the most first, except
  * time, which puts the shortest first; code reads A–Z. `reverse` flips that, but an
  * entry with nothing to rank by stays last either way. "Its goal" groups the entries by
- * their first goal, in goal order, and ranks each group by that goal's average.
+ * their first goal, in goal order, and ranks each group by that goal's average. Episode
+ * groups the entries in episode order, newest first in each group; `reverse` flips the
+ * episodes, and a code that does not read stays last.
  */
 export function sortList(entries: readonly SavedCode[], sort: ListSort): SavedCode[] {
 	const list = [...entries]
@@ -111,6 +130,14 @@ export function sortList(entries: readonly SavedCode[], sort: ListSort): SavedCo
 	if (key === "code") {
 		list.sort((a, b) => compareText(combiSectionOf(a.code), combiSectionOf(b.code)) || compareText(a.code, b.code))
 		return reverse ? list.reverse() : list
+	}
+	if (key === "episode") {
+		return list.sort((a, b) => {
+			const x = episodeGroup(a)
+			const y = episodeGroup(b)
+			if (x === null || y === null) return x === y ? b.savedAt - a.savedAt : x === null ? 1 : -1
+			return (reverse ? y - x : x - y) || b.savedAt - a.savedAt
+		})
 	}
 	const ascending = (key === "time") !== reverse
 	return list.sort((a, b) => {

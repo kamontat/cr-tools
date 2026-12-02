@@ -121,7 +121,7 @@ test("the sort tab: picking a sort starts it in its natural order, and the order
 	const { onsort } = setup({ tab: "sort", sort: { key: "time", reverse: true } })
 	expect(screen.getByRole("heading", { name: t.sort })).toBeTruthy()
 	const radios = within(group(t.sortBy)).getAllByRole("radio")
-	expect(radios).toHaveLength(9)
+	expect(radios).toHaveLength(10)
 	expect((screen.getByRole("radio", { name: t.sorts.time }) as HTMLInputElement).checked).toBe(true)
 
 	const order = group(t.order)
