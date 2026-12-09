@@ -2,6 +2,22 @@
 
 What changed in this project and why, newest first.
 
+## 2026-12-10: The editor takes the page
+
+### Improvements
+
+- New code, Edit and a row's line open the combi editor in the saved list's place at every
+  width, with its back arrow and a step in the browser's history; from 1100px it no longer
+  sits beside the list. The Filter and Sort panel still sits beside the list there, and
+  opening a code shuts it.
+
+### Decisions
+
+- Beside the list the editor gave nothing, and with every row still in reach it was easy to
+  lose which code was open. With the list hidden while the editor is open, New code and the
+  rows no longer need the unsaved-edits guard; a link or a paste still keeps edits nobody
+  saved.
+
 ## 2026-12-10: Boxes as the most common count
 
 ### Improvements
