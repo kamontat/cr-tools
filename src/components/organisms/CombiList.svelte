@@ -154,17 +154,24 @@ const runOf = (code: string) => {
 }
 
 /**
- * A row's stats: the goals' averages and time, a dash where no round noted one; with
+ * A row's stats: the goals' averages (boxes as the most common count and its share) and time, a dash where no round noted one; with
  * `all`, every other stat a round noted too. The goals' are marked.
  */
 const statsOf = (entry: SavedCode, all = false) => {
 	const stats = rowStats(entry, all)
 	const aimed = new Set(rowStats(entry).map((stat) => stat.field))
 	aimed.delete("time")
-	return stats.map(({ field, value }) => ({
+	return stats.map(({ field, value, percent }) => ({
 		field,
 		label: field === "time" ? m.combi.list.time : m.combi.editor.statLabels[field],
-		value: value === null ? "—" : field === "time" ? clock(value) : money.format(value),
+		value:
+			value === null
+				? "—"
+				: field === "time"
+					? clock(value)
+					: percent === undefined
+						? money.format(value)
+						: `${money.format(value)} (${percent}%)`,
 		aimed: aimed.has(field),
 	}))
 }

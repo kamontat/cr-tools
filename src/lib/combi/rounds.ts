@@ -89,6 +89,22 @@ export function averageOf(rounds: readonly Round[]): Round {
 	return average
 }
 
+/**
+ * The box count the most rounds reached, a tie going to more boxes, with the
+ * whole-number percent of the rounds that noted boxes that reached it; null
+ * when no round noted boxes.
+ */
+export function commonBoxes(rounds: readonly Round[]): { boxes: number; percent: number } | null {
+	const counts = new Map<number, number>()
+	for (const round of rounds) if (round.boxes !== undefined) counts.set(round.boxes, (counts.get(round.boxes) ?? 0) + 1)
+	let best: [number, number] | null = null
+	for (const [boxes, count] of counts)
+		if (best === null || count > best[1] || (count === best[1] && boxes > best[0])) best = [boxes, count]
+	if (best === null) return null
+	const total = [...counts.values()].reduce((sum, n) => sum + n, 0)
+	return { boxes: best[0], percent: Math.round((best[1] / total) * 100) }
+}
+
 /** Rounds `value` to `digits` significant digits; a value with no more digits than that stays. */
 function significant(value: number, digits: number): number {
 	const length = Math.floor(Math.log10(Math.abs(value))) + 1

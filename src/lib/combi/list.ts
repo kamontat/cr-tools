@@ -18,7 +18,7 @@ import { type EntryKind, imageFor, isAnyId, kindFor, labelFor, nameFor } from ".
 import { ALL_EPISODES, ALL_GOALS, limitsOf } from "./codec"
 import { levelText } from "./describe"
 import { combiSectionOf, decodeFull } from "./full-code"
-import { averageOf, roundAverage } from "./rounds"
+import { averageOf, commonBoxes, roundAverage } from "./rounds"
 import { STAT_FIELDS, type StatField } from "./stats"
 
 /** What the list can sort by. Each has its natural order, which `reverse` flips. */
@@ -365,22 +365,27 @@ const GOAL_STATS: Readonly<Record<Goal, Exclude<StatField, "time">>> = {
 	box: "boxes",
 }
 
-export type RowStat = { field: StatField; value: number | null }
+/** A row's stat; boxes also carry `percent`, the share of rounds that reached that count. */
+export type RowStat = { field: StatField; value: number | null; percent?: number }
 
 /**
  * What a row measures: the average, rounded by `roundAverage`, the entry's rounds reached for each goal its code
+ * (for boxes, the most common count and its share, from `commonBoxes`)
  * aims for, in the code's goal order, then time. Each is listed whether or not a round
  * noted it, so a row always shows the same stats for the same goals. With `all`, every
  * other stat a round noted comes between the goals' and time, in `STAT_FIELDS` order.
  */
 export function rowStats(entry: SavedCode, all = false): RowStat[] {
 	const average = averageOf(entry.rounds ?? [])
+	const boxes = commonBoxes(entry.rounds ?? [])
 	const goals = (rowGoals(entry.code) ?? []).map((goal) => GOAL_STATS[goal])
 	const others = all
 		? STAT_FIELDS.filter((field) => field !== "time" && !goals.includes(field) && average[field] !== undefined)
 		: []
 	const fields: StatField[] = [...goals, ...others, "time"]
 	return fields.map((field) => {
+		if (field === "boxes")
+			return boxes === null ? { field, value: null } : { field, value: boxes.boxes, percent: boxes.percent }
 		const value = average[field]
 		return { field, value: value === undefined ? null : roundAverage(field, value) }
 	})

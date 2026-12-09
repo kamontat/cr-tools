@@ -333,7 +333,7 @@ test("row full: the decoded code, or null when it does not read", () => {
 	expect(rowFull("not a code")).toBeNull()
 })
 
-test("row stats: the rounded average for each goal the code aims for in the code's goal order, then time, each null when no round noted it", () => {
+test("row stats: the most common box count with its share, the rounded average for each goal the code aims for in the code's goal order, then time, each null when no round noted it", () => {
 	const code = full({}, { goals: ["money", "box"] })
 	const rounds = [
 		{ money: 12001, boxes: 2, score: 1, time: 100 },
@@ -341,7 +341,7 @@ test("row stats: the rounded average for each goal the code aims for in the code
 	]
 	expect(rowStats(entry(code, { rounds }))).toEqual([
 		{ field: "money", value: 13500 },
-		{ field: "boxes", value: 2 },
+		{ field: "boxes", value: 2, percent: 100 },
 		{ field: "time", value: 110 },
 	])
 	// A stat no round filled in is still listed, with no value; score is not a goal here, so it is left out.
@@ -358,7 +358,7 @@ test("row stats, all: the goals' stats, then every other stat a round noted, the
 	const code = full({}, { goals: ["box"] })
 	const rounds = [{ money: 12000, boxes: 2, score: 1_400_000 }, { money: 15000 }]
 	expect(rowStats(entry(code, { rounds }), true)).toEqual([
-		{ field: "boxes", value: 2 },
+		{ field: "boxes", value: 2, percent: 100 },
 		{ field: "score", value: 1_000_000 },
 		{ field: "money", value: 13500 },
 		{ field: "time", value: null },
