@@ -2,6 +2,20 @@
 
 What changed in this project and why, newest first.
 
+## 2026-12-10: Boxes as the most common count
+
+### Improvements
+
+- A saved row shows boxes as the count the most rounds reached and its share of the rounds
+  that noted boxes, like `2 (80%)` for four rounds of 2 boxes and one of 1, instead of an
+  average. A tie goes to more boxes. The Run results help text, in Thai and English, says so.
+
+### Decisions
+
+- Boxes are whole counts from 0 to 5, so an average hides how often a run reaches a count;
+  the most common count with its share says that directly. Sorting by boxes still ranks by
+  the average.
+
 ## 2026-12-02: Rounded averages
 
 ### Improvements
