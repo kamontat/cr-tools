@@ -155,14 +155,44 @@ test("an old text export restores as it always did", async () => {
 	expect(saved.find((entry) => entry.code === b)?.rounds).toEqual(parseSaved(old).entries[1]?.rounds)
 })
 
-test("a file previews, named by the file", async () => {
-	const { container } = open()
+const pick = async (container: HTMLElement, text: string, name = "backup.json") => {
 	const input = container.querySelector('input[type="file"]') as HTMLInputElement
-	expect(input.accept).toBe(".json,application/json,.txt,text/plain")
-	const file = new File([json(a)], "backup.json", { type: "application/json" })
+	const file = new File([text], name, { type: "application/json" })
 	Object.defineProperty(input, "files", { value: [file], configurable: true })
 	await fireEvent.change(input)
-	expect(await screen.findByText(`${t.found(1, 1, 0)} ${t.foundIn("backup.json")}`)).toBeTruthy()
+	return input
+}
+
+test("a picked file with new codes restores at once, with no second press", async () => {
+	seed(a)
+	const { container } = open()
+	const input = await pick(container, json(a, b))
+	expect(input.accept).toBe(".json,application/json,.txt,text/plain")
+	expect(await screen.findByText(t.restored(1))).toBeTruthy()
+	expect(readSaved(window.localStorage).map((entry) => entry.code)).toEqual([b, a])
+	expect(onrestored).toHaveBeenCalledTimes(1)
+})
+
+test("a picked file with nothing new previews, named by the file", async () => {
+	seed(a)
+	const { container } = open()
+	await pick(container, json(a))
+	expect(await screen.findByText(`${t.found(1, 0, 1)} ${t.foundIn("backup.json")}`)).toBeTruthy()
+	expect(onrestored).not.toHaveBeenCalled()
+})
+
+test("a picked file that is no backup says so and writes nothing", async () => {
+	const { container } = open()
+	await pick(container, "hello there", "notes.txt")
+	expect(await screen.findByText(t.notBackup)).toBeTruthy()
+	expect(readSaved(window.localStorage)).toEqual([])
+})
+
+test("a picked file from a newer site is refused", async () => {
+	const { container } = open()
+	await pick(container, JSON.stringify({ "combi-codes": [{ code: a }], version: 7 }))
+	expect(await screen.findByText(t.newer(7))).toBeTruthy()
+	expect(readSaved(window.localStorage)).toEqual([])
 })
 
 test("the link step's Restore waits for an address, and Enter submits", async () => {
@@ -273,6 +303,24 @@ test("a browser that refuses to store says so and keeps the preview", async () =
 	await press(t.restoreButton)
 	expect(await screen.findByText(t.notStored)).toBeTruthy()
 	await waitFor(() => expect(onrestored).not.toHaveBeenCalled())
+})
+
+test("a picked file the browser refuses to store says so and keeps the preview", async () => {
+	const refusing = {
+		getItem: () => null,
+		setItem: () => {
+			throw new Error("full")
+		},
+		removeItem: () => {},
+		clear: () => {},
+		key: () => null,
+		length: 0,
+	} as unknown as Storage
+	const { container } = open(refusing)
+	await pick(container, json(a))
+	expect(await screen.findByText(t.notStored)).toBeTruthy()
+	expect(screen.getByText(`${t.found(1, 1, 0)} ${t.foundIn("backup.json")}`)).toBeTruthy()
+	expect(onrestored).not.toHaveBeenCalled()
 })
 
 const deferred = <T>() => {

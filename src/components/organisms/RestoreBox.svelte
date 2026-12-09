@@ -9,7 +9,7 @@ import { fetchLink, type LinkFailure, resolveLink } from "#lib/backup-link"
 import { readClipboard } from "#lib/clipboard"
 import { previewRestore, type RestorePreview } from "#lib/combi/backup"
 import { issueText } from "#lib/combi/issues"
-import { importSaved, type SavedCode } from "#lib/combi/saved"
+import { importSaved, type ParsedCode, type SavedCode } from "#lib/combi/saved"
 
 interface Props {
 	store: Storage
@@ -129,6 +129,16 @@ const onfile = async (event: Event) => {
 	}
 	input.value = ""
 	if (mine !== token) return
+	// Picking the file is the choice: a file with new codes restores at once, and only one
+	// that needs explaining (not a backup, too new, nothing new) stops at the preview.
+	const { preview } = look(text)
+	if (preview.newer === undefined && preview.fresh > 0) {
+		if (save(preview.entries)) return
+		// Not stored: keep the notice saying why, under the preview so Restore can be tried again.
+		source = { text, name: file.name }
+		go("preview")
+		return
+	}
 	show(text, file.name)
 }
 
@@ -172,12 +182,12 @@ const fromLink = async () => {
 	show(result.text, link.name)
 }
 
-const restore = () => {
-	if (found === null) return
-	const result = importSaved(store, found.preview.entries)
+/** Adds the entries to the saved list and moves to the done step; false, with a notice, when the browser will not store them. */
+const save = (adding: ParsedCode[]): boolean => {
+	const result = importSaved(store, adding)
 	if (!result.stored) {
 		notice = { text: t.notStored, tone: "error" }
-		return
+		return false
 	}
 	notice = null
 	done = t.restored(result.added)
@@ -185,6 +195,11 @@ const restore = () => {
 	address = ""
 	go("done")
 	onrestored(result.entries)
+	return true
+}
+
+const restore = () => {
+	if (found !== null) save(found.preview.entries)
 }
 
 const typed = (event: KeyboardEvent) => {
