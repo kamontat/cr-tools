@@ -2,7 +2,17 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-10: Boxes as the most common count
+## 2026-12-10: Boxes as the most common count, and archived codes
+
+### Features
+
+- A saved code can be archived when it is outdated or a better code replaced it. Archive on
+  an open row asks what replaced it, offering the other saved codes in use or nothing, and
+  keeps the code in place with its note and rounds.
+- Archived codes leave the saved list, its count and Home's latest codes. A Status filter
+  (In use, Archived, All; In use by default) brings them back.
+- An open archived row says when it was archived and links the code that replaced it, which
+  opens in the editor; Restore brings the code back into use. Backups keep both.
 
 ### Improvements
 
@@ -15,6 +25,10 @@ What changed in this project and why, newest first.
 - Boxes are whole counts from 0 to 5, so an average hides how often a run reaches a count;
   the most common count with its share says that directly. Sorting by boxes still ranks by
   the average.
+- Archived codes are hidden behind a filter rather than kept in the list dimmed, so the
+  list stays about the codes in use. Editing an archived code keeps it archived, a renamed
+  replacement is followed, and deleting a replacement leaves the old code archived as
+  simply outdated.
 
 ## 2026-12-02: Rounded averages
 
