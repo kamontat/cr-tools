@@ -39,6 +39,20 @@ export interface SavedCode {
 	readonly rounds?: readonly Round[]
 	/** Milliseconds since the epoch, when the entry was last saved. */
 	readonly savedAt: number
+	/** Milliseconds since the epoch, when the entry was put away as outdated; left off while it is in use. */
+	readonly archivedAt?: number
+	/** The saved code that took an archived entry's place; left off when it was simply outdated. */
+	readonly replacedBy?: string
+}
+
+/** What an archived entry carries: nothing for an entry in use. */
+export type Archive = Pick<SavedCode, "archivedAt" | "replacedBy">
+
+/** The archive a stored or imported value carries; a time that does not read is no archive, and a replacement needs one. */
+export function archiveOf(value: { archivedAt?: unknown; replacedBy?: unknown }): Archive {
+	const { archivedAt, replacedBy } = value
+	if (typeof archivedAt !== "number" || !Number.isFinite(archivedAt) || archivedAt <= 0) return {}
+	return typeof replacedBy === "string" && replacedBy !== "" ? { archivedAt, replacedBy } : { archivedAt }
 }
 
 function isSavedCode(value: unknown): value is SavedCode {
@@ -74,15 +88,28 @@ export interface SavedNote {
 	readonly rounds?: readonly Round[]
 }
 
-/** An entry as it is kept: a clean description, and rounds only if any has a value. */
-function entryOf(code: string, note: SavedNote, savedAt: number): SavedCode {
+/** An entry as it is kept: a clean description, rounds only if any has a value, and its archive if it has one. */
+function entryOf(code: string, note: SavedNote, savedAt: number, archive: Archive = {}): SavedCode {
 	const rounds = readRounds(note.rounds)
 	return {
 		code,
 		description: cleanDescription(note.description),
 		...(rounds.length === 0 ? {} : { rounds }),
 		savedAt,
+		...archiveOf(archive),
 	}
+}
+
+/** The entry with no archive. */
+function inUse({ archivedAt: _at, replacedBy: _by, ...entry }: SavedCode): SavedCode {
+	return entry
+}
+
+/** The entry, its replacement moved from `from` to `to`, or taken off when `to` is null. */
+function repoint(entry: SavedCode, from: string, to: string | null): SavedCode {
+	if (entry.replacedBy !== from) return entry
+	const { replacedBy: _by, ...rest } = entry
+	return to === null ? rest : { ...rest, replacedBy: to }
 }
 
 /** The rounds a stored entry holds, or the ones its old ranges stand for. */
@@ -100,7 +127,9 @@ function entriesIn(raw: string): SavedCode[] {
 	if (!Array.isArray(parsed)) return []
 	return parsed
 		.filter(isSavedCode)
-		.map((entry) => entryOf(entry.code, { description: entry.description, rounds: storedRounds(entry) }, entry.savedAt))
+		.map((entry) =>
+			entryOf(entry.code, { description: entry.description, rounds: storedRounds(entry) }, entry.savedAt, entry),
+		)
 }
 
 /** The first line, for anywhere a description has to fit in a sentence. */
@@ -155,9 +184,49 @@ export function saveCode(
 	return { entries, stored: writeSaved(storage, entries) }
 }
 
+/** Deletes an entry. The codes it replaced stay archived, as plainly outdated. */
 export function removeSaved(storage: Storage, code: string): { entries: SavedCode[]; stored: boolean } {
-	const entries = readSaved(storage).filter((saved) => saved.code !== code)
+	const entries = readSaved(storage)
+		.filter((saved) => saved.code !== code)
+		.map((saved) => repoint(saved, code, null))
 	return { entries, stored: writeSaved(storage, entries) }
+}
+
+export type ArchiveResult =
+	| { ok: true; entries: SavedCode[]; stored: boolean }
+	| { ok: false; reason: "missing" | "replacement"; entries: SavedCode[] }
+
+/**
+ * Puts an entry away as outdated, where it stands, dated `now`. `replacedBy`
+ * names the saved code that took its place, or null when nothing did; a
+ * replacement must be another saved code.
+ */
+export function archiveSaved(
+	storage: Storage,
+	code: string,
+	replacedBy: string | null,
+	now: number = Date.now(),
+): ArchiveResult {
+	const entries = readSaved(storage)
+	const index = entries.findIndex((saved) => saved.code === code)
+	const entry = entries[index]
+	if (entry === undefined) return { ok: false, reason: "missing", entries }
+	if (replacedBy !== null && (replacedBy === code || !entries.some((saved) => saved.code === replacedBy))) {
+		return { ok: false, reason: "replacement", entries }
+	}
+	const archived = { ...inUse(entry), archivedAt: now, ...(replacedBy === null ? {} : { replacedBy }) }
+	const next = entries.with(index, archived)
+	return { ok: true, entries: next, stored: writeSaved(storage, next) }
+}
+
+/** Brings an archived entry back into use, where it stands. */
+export function unarchiveSaved(storage: Storage, code: string): ArchiveResult {
+	const entries = readSaved(storage)
+	const index = entries.findIndex((saved) => saved.code === code)
+	const entry = entries[index]
+	if (entry === undefined) return { ok: false, reason: "missing", entries }
+	const next = entries.with(index, inUse(entry))
+	return { ok: true, entries: next, stored: writeSaved(storage, next) }
 }
 
 /** Empties the list. Written as an empty list, the shape `removeSaved` leaves. */
@@ -174,7 +243,8 @@ export type UpdateResult =
 
 /**
  * Rewrites one entry — its code, its description, its rounds — where it stands.
- * Editing is not saving afresh, so the entry keeps its place in the list.
+ * Editing is not saving afresh, so the entry keeps its place in the list and its
+ * archive, and the codes it replaced follow it to its new code.
  *
  * The list holds each code once, so moving an entry onto a code another entry
  * already holds is refused rather than quietly merging two notes into one.
@@ -192,12 +262,14 @@ export function updateSaved(
 		return { ok: false, reason: "taken", entries }
 	}
 
-	const next = entries.with(index, entryOf(change.code, change, now))
+	const next = entries
+		.with(index, entryOf(change.code, change, now, entries[index] ?? {}))
+		.map((saved) => repoint(saved, code, change.code))
 	return { ok: true, entries: next, stored: writeSaved(storage, next) }
 }
 
 /** One entry read from text, before the list it joins gives it a time. */
-export interface ParsedCode extends SavedNote {
+export interface ParsedCode extends SavedNote, Archive {
 	readonly code: string
 	/** When a backup says the entry was saved; text has no such time. */
 	readonly savedAt?: number
@@ -348,7 +420,7 @@ export function importSaved(
 	const existing = readSaved(storage)
 	const fresh = incoming
 		.filter((entry) => !existing.some((saved) => saved.code === entry.code))
-		.map((entry) => entryOf(entry.code, entry, entry.savedAt ?? now))
+		.map((entry) => entryOf(entry.code, entry, entry.savedAt ?? now, entry))
 	// Newest first by the date each carries, so a year-old backup does not pose as the latest; ties keep fresh first.
 	const entries = [...fresh, ...existing].sort((one, other) => other.savedAt - one.savedAt)
 	return {

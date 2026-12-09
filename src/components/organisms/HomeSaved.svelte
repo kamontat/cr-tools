@@ -8,7 +8,7 @@ import Toast from "#components/atoms/Toast.svelte"
 import LoadoutIcons from "#components/molecules/LoadoutIcons.svelte"
 import { copyText } from "#lib/clipboard"
 import { combiSectionOf } from "#lib/combi/full-code"
-import { rowLoadout } from "#lib/combi/list"
+import { isArchived, rowLoadout } from "#lib/combi/list"
 import { descriptionTitle, readSaved } from "#lib/combi/saved"
 import { messagesFor } from "#lib/i18n/messages"
 import { currentLang, type Lang, onLangChange } from "#lib/lang"
@@ -20,7 +20,8 @@ const m = $derived(messagesFor(lang))
 $effect(() => onLangChange(document, (next) => (lang = next)))
 
 const store = localStore()
-const latest = (store === null ? [] : readSaved(store)).slice(0, 3)
+/** The latest codes still in use: an archived one is not worth a place on Home. */
+const latest = (store === null ? [] : readSaved(store)).filter((entry) => !isArchived(entry)).slice(0, 3)
 
 let toast = $state<{ message: string; tone: "info" | "error" } | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined

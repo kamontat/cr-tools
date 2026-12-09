@@ -18,12 +18,14 @@ import {
 	type Facet,
 	facetCount,
 	filterOptions,
+	inStatus,
 	type ListFilter,
 	type ListSort,
 	NO_FILTER,
 	type RoundsFilter,
 	SORT_KEYS,
 	type SortKey,
+	type StatusFilter,
 } from "#lib/combi/list"
 import { messagesFor } from "#lib/i18n/messages"
 import { currentLang, type Lang, onLangChange } from "#lib/lang"
@@ -57,6 +59,8 @@ $effect(() => onLangChange(document, (next) => (lang = next)))
 
 const options = $derived(filterOptions(entries))
 const active = $derived(activeFilters(filter))
+/** The codes the status shows, which the footer counts the shown codes out of. */
+const total = $derived(entries.filter((entry) => inStatus(entry, filter.status)).length)
 const title = $derived(tab === "filter" ? t.filter : t.sort)
 const tabs = $derived([
 	{ value: "filter", label: t.filter, ...(active > 0 ? { badge: String(active) } : {}) },
@@ -89,6 +93,9 @@ const pickMode = (value: string) =>
 	onfilter({ ...filter, mode: (ALL_MODES as readonly string[]).includes(value) ? (value as Mode) : "any" })
 const pickRounds = (value: string) =>
 	onfilter({ ...filter, rounds: value === "with" || value === "without" ? (value as RoundsFilter) : "any" })
+
+const pickStatus = (value: string) =>
+	onfilter({ ...filter, status: value === "archived" || value === "all" ? (value as StatusFilter) : "active" })
 
 const pickSort = (key: SortKey) => {
 	if (key !== sort.key) onsort({ key, reverse: false })
@@ -175,6 +182,18 @@ const isSorted = $derived(sort.key !== DEFAULT_SORT.key || sort.reverse !== DEFA
 					value={filter.rounds}
 					onchange={pickRounds} />
 			</div>
+			<div class="field">
+				<div row class="field-head"><span class="label">{t.statusFilter}</span></div>
+				<Segmented
+					label={t.statusFilter}
+					options={[
+						{ value: "active", label: t.statuses.active },
+						{ value: "archived", label: t.statuses.archived },
+						{ value: "all", label: t.statuses.all },
+					]}
+					value={filter.status}
+					onchange={pickStatus} />
+			</div>
 		</div>
 	{:else}
 		<div class="fields" role="tabpanel" aria-label={t.sort}>
@@ -242,7 +261,7 @@ const isSorted = $derived(sort.key !== DEFAULT_SORT.key || sort.reverse !== DEFA
 	<Panel id="list-view" {title} open={true} {onclose} closeLabel={m.frame.close} resizeLabel={m.frame.resize}>
 		<div class="view">{@render body()}</div>
 		{#snippet footer()}
-			<span class="shown">{t.shown(shown, entries.length)}</span>
+			<span class="shown">{t.shown(shown, total)}</span>
 			{@render clearButton()}
 		{/snippet}
 	</Panel>
