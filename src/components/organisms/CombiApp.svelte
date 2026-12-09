@@ -69,17 +69,16 @@ const pickSort = (next: ListSort) => {
 }
 
 let width = $state(window.innerWidth)
-/** Wide enough for the editor beside the list; narrower, the editor takes the list's place. */
+/** Wide enough for the filter panel beside the list; narrower, it opens over the page. */
 const docked = $derived(width >= DOCK_MIN_WIDTH)
 /**
- * Beside the list there is room for one panel: the filter panel while it is
- * open, else the editor. The editor's draft stays while the filter panel has
- * its place, and comes back when the panel shuts.
+ * The editor takes the list's place at every width, so the code on screen is
+ * the one open: beside the list it would leave every row in reach, and which
+ * one the editor held was easy to lose. Opening it shuts the filter panel.
  */
-const filterDocked = $derived(docked && view !== null)
-const editorShown = $derived(draft !== null && !filterDocked)
-const dockedOpen = $derived(docked && (draft !== null || view !== null))
-const viewing = $derived(!docked && draft !== null)
+const viewing = $derived(draft !== null)
+const filterShown = $derived(view !== null && !viewing)
+const dockedOpen = $derived(docked && filterShown)
 
 /**
  * Where the list was scrolled when the editor took its place, so coming back
@@ -97,10 +96,10 @@ $effect(() => {
 	} else void tick().then(() => window.scrollTo(0, listScroll))
 })
 
-/** The sticky top bar's 52px, and 16px under it: where the docked editor sticks. */
+/** The sticky top bar's 52px, and 16px under it: where the docked filter panel sticks. */
 const DOCK_TOP = 52 + 16
 let combiBox = $state<HTMLElement | null>(null)
-/** Where the docked editor's top is now: under the heading before the page scrolls, at DOCK_TOP after. */
+/** Where the docked filter panel's top is now: under the heading before the page scrolls, at DOCK_TOP after. */
 let dockTop = $state(DOCK_TOP)
 
 $effect(() => {
@@ -187,9 +186,8 @@ const hasEdits = () => {
 }
 
 /**
- * The docked editor is not modal, so a row, New code, a link or a paste can
- * come while it holds edits nobody kept. Those edits stay, and the notice says
- * why nothing opened.
+ * A link or a paste can come while the editor holds edits nobody kept. Those
+ * edits stay, and the notice says why nothing opened.
  */
 const keepsEdits = () => {
 	if (!hasEdits()) return false
@@ -197,21 +195,12 @@ const keepsEdits = () => {
 	return true
 }
 
-const openNew = () => {
-	if (keepsEdits()) return
-	openDraft(newDraft(), [])
-}
+/** New code and the rows are on the list, which the editor hides, so nothing is open when they are pressed. */
+const openNew = () => openDraft(newDraft(), [])
 
-/**
- * A row of the list: the entry already open stays as it is, edits and all.
- * A row's line asks for its tab too, on the entry it opens or the one open.
- */
+/** A row of the list; a row's line asks for its tab too. */
 const openRow = (entry: SavedCode, tab?: TabName) => {
-	if (draft !== null && draft.from === entry.code) view = null
-	if (draft === null || draft.from !== entry.code) {
-		if (keepsEdits()) return
-		openEntry(entry)
-	}
+	openEntry(entry)
 	if (tab !== undefined && draft?.from === entry.code) tabRequest = { tab }
 }
 
@@ -502,7 +491,7 @@ const copy = async (code: string) => {
 			panel={view}
 			onpanel={togglePanel} />
 	</div>
-	{#if view !== null}
+	{#if view !== null && filterShown}
 		<CombiFilter
 			{entries}
 			{query}
@@ -516,12 +505,12 @@ const copy = async (code: string) => {
 			ontab={(next) => (view = next)}
 			onclose={closePanel} />
 	{/if}
-	{#if draft !== null && editorShown}
+	{#if draft !== null}
 		<CombiEditor
 			{draft}
 			{saved}
 			open={true}
-			view={!docked}
+			view={true}
 			onclose={close}
 			onchange={(next) => (draft = next)}
 			oncopy={() => draft !== null && copy(codeOf(draft))}
@@ -538,7 +527,7 @@ const copy = async (code: string) => {
 <Toast message={notice?.message ?? null} tone={notice?.tone ?? "info"} ondismiss={dismiss} />
 
 <style>
-/* The reset makes every div a column; the list and the docked editor sit in a row. */
+/* The reset makes every div a column; the list and the docked filter panel sit in a row. */
 .combi {
 	--list-min: 360px;
 	display: flex;
@@ -558,7 +547,7 @@ const copy = async (code: string) => {
 	min-width: var(--list-min);
 }
 
-/* Below the dock breakpoint the editor takes the list's place, the page's whole width. */
+/* The editor takes the list's place, the page's whole width. */
 .viewing :global(.panel[data-layout="view"]) {
 	border: var(--border) solid var(--ink);
 	border-radius: var(--radius);
@@ -566,7 +555,7 @@ const copy = async (code: string) => {
 }
 
 /*
- * Docked (DOCK_MIN_WIDTH in #lib/frame): the editor is a column that stays in
+ * Docked (DOCK_MIN_WIDTH in #lib/frame): the filter panel is a column that stays in
  * view while the list scrolls, below the sticky top bar (DOCK_TOP), and ends
  * 16px above the window's bottom from wherever its top is (--dock-top), so its
  * footer is on screen before the page scrolls and after.
