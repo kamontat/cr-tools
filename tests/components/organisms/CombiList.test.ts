@@ -46,7 +46,15 @@ afterEach(() => {
 })
 
 function setup(list: SavedCode[] = entries, current: string | null = null, over: Record<string, unknown> = {}) {
-	const handlers = { onnew: vi.fn(), onopen: vi.fn(), oncopy: vi.fn(), ondelete: vi.fn(), onpanel: vi.fn() }
+	const handlers = {
+		onnew: vi.fn(),
+		onopen: vi.fn(),
+		oncopy: vi.fn(),
+		ondelete: vi.fn(),
+		onarchive: vi.fn(),
+		onrestore: vi.fn(),
+		onpanel: vi.fn(),
+	}
 	const result = render(CombiList, { props: { entries: list, current, ...over, ...handlers } })
 	return { ...result, ...handlers }
 }
@@ -175,7 +183,14 @@ test("a filter narrows the rows, says how many show, and each pick is a tag that
 })
 
 test("a tag names each kind of pick, and Clear all takes every pick away", async () => {
-	const filter = { goals: ["score"], mode: "manual", episodes: ["any"], cookies: ["01"], rounds: "without" }
+	const filter = {
+		goals: ["score"],
+		mode: "manual",
+		episodes: ["any"],
+		cookies: ["01"],
+		rounds: "without",
+		status: "active",
+	}
 	setup(entries, null, { filter })
 	const names = [
 		en.combi.goals.score,
@@ -253,6 +268,63 @@ test("Delete asks once more before it deletes, and leaving the button takes the 
 	await fireEvent.click(within(row).getByRole("button", { name: en.combi.list.deleteCode(game) }))
 	await fireEvent.click(within(row).getByRole("button", { name: en.combi.list.confirmDeleteCode(game) }))
 	expect(ondelete).toHaveBeenCalledWith(entries[0])
+})
+
+const autoCode = full({ cookie: "01" }, { goals: ["exp"], mode: "auto" })
+const withArchived: SavedCode[] = [
+	...entries,
+	{ code: autoCode, description: "Old exp run", savedAt: 3, archivedAt: Date.UTC(2026, 10, 2), replacedBy: scoreCode },
+]
+
+test("an archived code stays out of the list until the status filter asks for it, and the count leaves it out", async () => {
+	setup(withArchived)
+	expect(rows()).toHaveLength(2)
+	expect(screen.getByText(t.shown(2, 2))).toBeTruthy()
+	cleanup()
+	setup(withArchived, null, { filter: { ...NO_FILTER, status: "archived" } })
+	expect(rows()).toHaveLength(1)
+	expect(rows()[0]?.textContent).toContain(t.archivedTag)
+	expect(screen.getByText(t.shown(1, 1))).toBeTruthy()
+	await fireEvent.click(screen.getByRole("button", { name: t.removeFilter(t.statuses.archived) }))
+	expect(rows()).toHaveLength(2)
+})
+
+test("Archive asks what replaced the code, offering the other codes in use, and archives it", async () => {
+	const { onarchive } = setup(withArchived)
+	const game = combiSectionOf(moneyCode)
+	await expand(moneyCode)
+	const row = rowOf(moneyCode)
+	await fireEvent.click(within(row).getByRole("button", { name: t.archiveCode(game) }))
+	const pick = within(row).getByRole("combobox", { name: t.replacedBy }) as HTMLSelectElement
+	const offered = [...pick.options].map((option) => option.value)
+	expect(offered).toEqual(["", scoreCode])
+	expect(pick.options[0]?.textContent).toContain(t.justOutdated)
+	expect(pick.options[1]?.textContent).toContain("Score farm")
+
+	await fireEvent.click(within(row).getByRole("button", { name: t.cancel }))
+	expect(within(row).queryByRole("combobox", { name: t.replacedBy })).toBeNull()
+
+	await fireEvent.click(within(row).getByRole("button", { name: t.archiveCode(game) }))
+	await fireEvent.click(within(row).getByRole("button", { name: t.archive }))
+	expect(onarchive).toHaveBeenLastCalledWith(entries[1], null)
+
+	await fireEvent.click(within(row).getByRole("button", { name: t.archiveCode(game) }))
+	await fireEvent.change(within(row).getByRole("combobox", { name: t.replacedBy }), { target: { value: scoreCode } })
+	await fireEvent.click(within(row).getByRole("button", { name: t.archive }))
+	expect(onarchive).toHaveBeenLastCalledWith(entries[1], scoreCode)
+})
+
+test("an open archived row says when it was archived, opens what replaced it, and Restore brings it back", async () => {
+	const { onopen, onrestore } = setup(withArchived, null, { filter: { ...NO_FILTER, status: "all" } })
+	const game = combiSectionOf(autoCode)
+	await expand(autoCode)
+	const row = rowOf(autoCode)
+	expect(row.textContent).toContain("Archived Nov 2, 2026")
+	expect(within(row).queryByRole("button", { name: t.archiveCode(game) })).toBeNull()
+	await fireEvent.click(within(row).getByRole("button", { name: t.openReplacement(combiSectionOf(scoreCode)) }))
+	expect(onopen).toHaveBeenCalledWith(entries[0])
+	await fireEvent.click(within(row).getByRole("button", { name: t.restoreCode(game) }))
+	expect(onrestore).toHaveBeenCalledWith(withArchived[2])
 })
 
 test("New code calls onnew", async () => {

@@ -108,6 +108,21 @@ test("the filter tab: goals add in goal order, mode, rounds, and the used episod
 	expect(onfilter).toHaveBeenLastCalledWith({ ...NO_FILTER, goals: ["exp"], cookies: ["06"] })
 })
 
+test("the filter tab's status shows codes in use by default, or archived ones, or all", async () => {
+	const { onfilter } = setup()
+	const status = within(group(t.statusFilter)).getAllByRole("button")
+	expect(status.map((button) => button.textContent?.trim())).toEqual([
+		t.statuses.active,
+		t.statuses.archived,
+		t.statuses.all,
+	])
+	expect(status[0]?.getAttribute("aria-pressed")).toBe("true")
+	await fireEvent.click(status[1] as HTMLElement)
+	expect(onfilter).toHaveBeenLastCalledWith({ ...NO_FILTER, status: "archived" })
+	await fireEvent.click(status[2] as HTMLElement)
+	expect(onfilter).toHaveBeenLastCalledWith({ ...NO_FILTER, status: "all" })
+})
+
 test("the filter tab's footer clears the filters, and is off with none", async () => {
 	setup()
 	expect((screen.getByRole("button", { name: t.clearFilters }) as HTMLButtonElement).disabled).toBe(true)

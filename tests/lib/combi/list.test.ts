@@ -12,6 +12,7 @@ import {
 	facetCount,
 	filterList,
 	filterOptions,
+	isArchived,
 	LIST_SORT_KEY,
 	type ListFilter,
 	NO_FILTER,
@@ -181,6 +182,25 @@ test("the mode, episode, cookie and rounds filters each narrow, and together all
 	expect(filterList(list, "", only({ rounds: "with" }))).toEqual([manual])
 	expect(filterList(list, "", only({ rounds: "without" }))).toEqual([auto])
 	expect(filterList(list, "", only({ mode: "auto", rounds: "with" }))).toEqual([])
+})
+
+test("the status filter shows active codes by default, archived ones on request, or all", () => {
+	const kept = entry(full({ cookie: "01" }))
+	const old = entry(full({ cookie: "06" }), { archivedAt: 5 })
+	const list = [kept, old]
+	expect(NO_FILTER.status).toBe("active")
+	expect(filterList(list, "", NO_FILTER)).toEqual([kept])
+	expect(filterList(list, "", only({ status: "archived" }))).toEqual([old])
+	expect(filterList(list, "", only({ status: "all" }))).toEqual(list)
+	expect(facetCount(list, "", NO_FILTER, "cookies", "06")).toBe(0)
+	expect(facetCount(list, "", only({ status: "archived" }), "cookies", "06")).toBe(1)
+	expect(activeFilters(only({ status: "archived" }))).toBe(1)
+	expect(activeFilters(only({ status: "all" }))).toBe(1)
+})
+
+test("isArchived tells an archived entry from a kept one", () => {
+	expect(isArchived(entry(full()))).toBe(false)
+	expect(isArchived(entry(full(), { archivedAt: 1 }))).toBe(true)
 })
 
 test("active filters counts each pick", () => {

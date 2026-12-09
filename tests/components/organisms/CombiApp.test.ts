@@ -447,6 +447,29 @@ test("a row's Delete, pressed twice, removes the entry", async () => {
 	expect(stored().map((entry) => entry.code)).toEqual([moneyCode])
 })
 
+test("a row's Archive puts the code away, naming what replaced it, and Restore brings it back", async () => {
+	render(CombiApp)
+	await expandRow(moneyCode)
+	const game = combiSectionOf(moneyCode)
+	await fireEvent.click(button(en.combi.list.archiveCode(game)))
+	await fireEvent.change(screen.getByRole("combobox", { name: en.combi.list.replacedBy }), {
+		target: { value: scoreCode },
+	})
+	await fireEvent.click(button(en.combi.list.archive))
+	expect(rows()).toHaveLength(1)
+	expect(notice()).toBe(en.combi.notices.archived(game))
+	expect(stored().find((entry) => entry.code === moneyCode)).toMatchObject({ replacedBy: scoreCode })
+
+	await fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${en.combi.list.filter}`) }))
+	const status = screen.getByRole("group", { name: en.combi.list.statusFilter })
+	await fireEvent.click(within(status).getByRole("button", { name: en.combi.list.statuses.archived }))
+	expect(rows()).toHaveLength(1)
+	await expandRow(moneyCode)
+	await fireEvent.click(button(en.combi.list.restoreCode(game)))
+	expect(notice()).toBe(en.combi.notices.restored(game))
+	expect(stored().find((entry) => entry.code === moneyCode)).not.toHaveProperty("archivedAt")
+})
+
 test("a link with rounds opens them, and the notice says so", async () => {
 	history.replaceState(null, "", `/combi-name/${shareHashFor(linkCode, "", [{ money: 5 }, { time: 9 }])}`)
 	render(CombiApp)

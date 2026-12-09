@@ -14,12 +14,14 @@ import { combiSectionOf } from "#lib/combi/full-code"
 import { CodeError, issueText } from "#lib/combi/issues"
 import { filterList, type ListFilter, type ListSort, NO_FILTER, readListSort, writeListSort } from "#lib/combi/list"
 import {
+	archiveSaved,
 	cleanDescription,
 	descriptionTitle,
 	readSaved,
 	removeSaved,
 	type SavedCode,
 	saveCode,
+	unarchiveSaved,
 	updateSaved,
 } from "#lib/combi/saved"
 import { codeInHash, hashFor, noteInHash, roundsInHash, shareHashFor, type TabName } from "#lib/combi/state"
@@ -440,6 +442,25 @@ const deleteCode = (code: string) => {
 	else say(m.combi.notices.refusedDelete, "error")
 }
 
+/** Puts a saved entry away as outdated, naming the saved code that replaced it, or none. */
+const archiveCode = (entry: SavedCode, replacedBy: string | null) => {
+	const result = archiveSaved(store, entry.code, replacedBy)
+	entries = result.entries
+	const game = combiSectionOf(entry.code)
+	if (!result.ok) say(result.reason === "missing" ? m.combi.notices.gone : m.combi.notices.replacementGone, "warn")
+	else if (result.stored && persistent !== null) say(m.combi.notices.archived(game))
+	else say(m.combi.notices.refusedSave, "error")
+}
+
+/** Brings an archived entry back into use. */
+const restoreCode = (entry: SavedCode) => {
+	const result = unarchiveSaved(store, entry.code)
+	entries = result.entries
+	if (!result.ok) say(m.combi.notices.gone, "warn")
+	else if (result.stored && persistent !== null) say(m.combi.notices.restored(combiSectionOf(entry.code)))
+	else say(m.combi.notices.refusedSave, "error")
+}
+
 /** Back to the opening build; the note, the rounds and the entry it edits stay. */
 const onreset = () => {
 	if (draft === null) return
@@ -485,6 +506,8 @@ const copy = async (code: string) => {
 			onopen={openRow}
 			oncopy={(entry) => copy(entry.code)}
 			ondelete={(entry) => deleteCode(entry.code)}
+			onarchive={archiveCode}
+			onrestore={restoreCode}
 			bind:query
 			bind:filter
 			{sort}

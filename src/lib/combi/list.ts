@@ -154,7 +154,23 @@ export function sortList(entries: readonly SavedCode[], sort: ListSort): SavedCo
 
 export type RoundsFilter = "any" | "with" | "without"
 
-/** What the list is narrowed to. An empty set, `any` mode or `any` rounds narrows nothing. */
+/** Which codes the list shows: those in use, the archived ones, or every one. */
+export type StatusFilter = "active" | "archived" | "all"
+
+/** Whether an entry was put away as outdated. */
+export function isArchived(entry: SavedCode): boolean {
+	return entry.archivedAt !== undefined
+}
+
+/** Whether an entry is one a status shows. */
+export function inStatus(entry: SavedCode, status: StatusFilter): boolean {
+	return status === "all" || isArchived(entry) === (status === "archived")
+}
+
+/**
+ * What the list is narrowed to. An empty set, `any` mode or `any` rounds narrows nothing;
+ * `active` status, the default, keeps archived codes out.
+ */
 export type ListFilter = {
 	/** Codes aiming for any of these. */
 	goals: readonly Goal[]
@@ -164,18 +180,27 @@ export type ListFilter = {
 	/** Codes whose cookie is any of these catalog ids. */
 	cookies: readonly string[]
 	rounds: RoundsFilter
+	status: StatusFilter
 }
 
-export const NO_FILTER: ListFilter = { goals: [], mode: "any", episodes: [], cookies: [], rounds: "any" }
+export const NO_FILTER: ListFilter = {
+	goals: [],
+	mode: "any",
+	episodes: [],
+	cookies: [],
+	rounds: "any",
+	status: "active",
+}
 
-/** How many picks a filter holds: one per goal, episode and cookie, one each for mode and rounds. */
+/** How many picks a filter holds: one per goal, episode and cookie, one each for mode, rounds and a status other than active. */
 export function activeFilters(filter: ListFilter): number {
 	return (
 		filter.goals.length +
 		(filter.mode === "any" ? 0 : 1) +
 		filter.episodes.length +
 		filter.cookies.length +
-		(filter.rounds === "any" ? 0 : 1)
+		(filter.rounds === "any" ? 0 : 1) +
+		(filter.status === "active" ? 0 : 1)
 	)
 }
 
@@ -235,6 +260,7 @@ function matchesFilter(entry: SavedCode, full: Decoded, filter: ListFilter, skip
 	}
 	if (filter.rounds === "with" && roundCount(entry) === 0) return false
 	if (filter.rounds === "without" && roundCount(entry) > 0) return false
+	if (!inStatus(entry, filter.status)) return false
 	return true
 }
 
