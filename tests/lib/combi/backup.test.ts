@@ -34,6 +34,37 @@ test("exportCodes leaves rounds off an entry with none", () => {
 	expect(Object.keys(out[0] as object)).toEqual(["code", "description", "savedAt", "rounds"])
 })
 
+test("an archived entry keeps its archive and replacement through a backup", () => {
+	const list: SavedCode[] = [
+		{ code: "1-MS0A000000", description: "", savedAt: 3000 },
+		{ code: "1-MM0A000000", description: "", savedAt: 2000, archivedAt: 4000, replacedBy: "1-MS0A000000" },
+		{ code: "1-MB05000000", description: "", savedAt: 1000, archivedAt: 4500 },
+	]
+	const out = exportCodes(list)
+	expect(out[0]).toEqual({ code: "1-MS0A000000", description: "", savedAt: 3000 })
+	expect(out[1]).toEqual({
+		code: "1-MM0A000000",
+		description: "",
+		savedAt: 2000,
+		archivedAt: 4000,
+		replacedBy: "1-MS0A000000",
+	})
+	const preview = previewRestore(jsonOf(out), [])
+	expect(preview.entries[0]).not.toHaveProperty("archivedAt")
+	expect(preview.entries[1]).toMatchObject({ archivedAt: 4000, replacedBy: "1-MS0A000000" })
+	expect(preview.entries[2]).toMatchObject({ archivedAt: 4500 })
+	expect(preview.entries[2]).not.toHaveProperty("replacedBy")
+})
+
+test("an archive that does not read is left off the restored entry", () => {
+	const preview = previewRestore(
+		jsonOf([{ code: "1-MS0A000000", description: "", savedAt: 1, archivedAt: "no", replacedBy: "nope" }]),
+		[],
+	)
+	expect(preview.entries[0]).not.toHaveProperty("archivedAt")
+	expect(preview.entries[0]).not.toHaveProperty("replacedBy")
+})
+
 test("a written backup previews as the same codes, notes and rounds", () => {
 	const preview = previewRestore(jsonOf(exportCodes(LIST)), [])
 	expect(preview.entries.map(({ code, description, rounds }) => ({ code, description, rounds }))).toEqual(

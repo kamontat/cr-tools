@@ -1,6 +1,7 @@
 import { expect, test } from "vitest"
 
 import {
+	archiveSaved,
 	cleanDescription,
 	clearSaved,
 	DESCRIPTION_MAX,
@@ -12,6 +13,7 @@ import {
 	removeSaved,
 	SAVED_KEY,
 	saveCode,
+	unarchiveSaved,
 	updateSaved,
 } from "#lib/combi/saved"
 import { shareHashFor } from "#lib/combi/state"
@@ -464,4 +466,78 @@ test("importSaved puts text restores, dated now, on top", () => {
 	saveCode(store, "1-MM0A000000", { description: "new" }, 5000)
 	const result = importSaved(store, [{ code: "1-AM0A000000", description: "from text" }], 9000)
 	expect(result.entries.map((entry) => entry.code)).toEqual(["1-AM0A000000", "1-MM0A000000"])
+})
+
+const A = "1-MS0A000000"
+const B = "1-MS0A000001"
+const C = "1-MS0A000002"
+
+const listOf = (...codes: string[]) =>
+	JSON.stringify(codes.map((code, index) => ({ code, description: `note ${code}`, savedAt: 100 - index })))
+
+test("archiving keeps the entry in place, dated, and optionally names the code that replaced it", () => {
+	const store = storage(listOf(A, B, C))
+	const plain = archiveSaved(store, C, null, 500)
+	expect(plain.ok && plain.stored).toBe(true)
+	expect(archiveSaved(store, B, A, 600).ok).toBe(true)
+	const read = readSaved(store)
+	expect(read.map((entry) => entry.code)).toEqual([A, B, C])
+	expect(read[1]).toMatchObject({ code: B, archivedAt: 600, replacedBy: A, savedAt: 99 })
+	expect(read[2]).toMatchObject({ code: C, archivedAt: 500 })
+	expect(read[2]).not.toHaveProperty("replacedBy")
+	expect(read[0]).not.toHaveProperty("archivedAt")
+})
+
+test("archiving refuses a missing code, and a replacement that is the code itself or not saved", () => {
+	const store = storage(listOf(A, B))
+	expect(archiveSaved(store, C, null)).toMatchObject({ ok: false, reason: "missing" })
+	expect(archiveSaved(store, A, A)).toMatchObject({ ok: false, reason: "replacement" })
+	expect(archiveSaved(store, A, C)).toMatchObject({ ok: false, reason: "replacement" })
+	expect(readSaved(store).some((entry) => entry.archivedAt !== undefined)).toBe(false)
+})
+
+test("restoring an archived code takes the archive and its replacement off", () => {
+	const store = storage(listOf(A, B))
+	archiveSaved(store, B, A, 600)
+	expect(unarchiveSaved(store, B).ok).toBe(true)
+	const entry = readSaved(store)[1]
+	expect(entry).not.toHaveProperty("archivedAt")
+	expect(entry).not.toHaveProperty("replacedBy")
+	expect(unarchiveSaved(store, C)).toMatchObject({ ok: false, reason: "missing" })
+})
+
+test("updating an archived code keeps it archived, and renaming a replacement follows it", () => {
+	const store = storage(listOf(A, B))
+	archiveSaved(store, B, A, 600)
+	updateSaved(store, B, { code: B, description: "still old" })
+	expect(readSaved(store)[1]).toMatchObject({ archivedAt: 600, replacedBy: A, description: "still old" })
+	updateSaved(store, A, { code: C, description: "renamed" })
+	expect(readSaved(store)[1]).toMatchObject({ replacedBy: C })
+})
+
+test("deleting a replacement leaves the codes it replaced archived as plainly outdated", () => {
+	const store = storage(listOf(A, B))
+	archiveSaved(store, B, A, 600)
+	removeSaved(store, A)
+	const [entry] = readSaved(store)
+	expect(entry).toMatchObject({ code: B, archivedAt: 600 })
+	expect(entry).not.toHaveProperty("replacedBy")
+})
+
+test("an archive that does not read is dropped, not the entry", () => {
+	const store = storage(
+		JSON.stringify([
+			{ code: A, description: "", savedAt: 1, archivedAt: "yesterday", replacedBy: B },
+			{ code: B, description: "", savedAt: 2, archivedAt: 5, replacedBy: 7 },
+		]),
+	)
+	const [a, b] = readSaved(store)
+	expect(a).toEqual({ code: A, description: "", savedAt: 1 })
+	expect(b).toEqual({ code: B, description: "", savedAt: 2, archivedAt: 5 })
+})
+
+test("an import carries an archive along", () => {
+	const store = storage(listOf(A))
+	importSaved(store, [{ code: B, description: "", savedAt: 50, archivedAt: 60, replacedBy: A }])
+	expect(readSaved(store).find((entry) => entry.code === B)).toMatchObject({ archivedAt: 60, replacedBy: A })
 })

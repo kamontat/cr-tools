@@ -247,9 +247,13 @@ so a browser that refuses storage still works for that visit. `state.ts` also ho
 editor's open tab (`combi-name:tab`, which `CombiEditor` reads and writes).
 
 `saved.ts` is the saved list under `combi-name:saved:v2`: `{ code, description, rounds?,
-savedAt }` entries, newest first, one per code — the code is the entry's identity, so saving
+savedAt, archivedAt?, replacedBy? }` entries, newest first, one per code — the code is the entry's identity, so saving
 a code again replaces its entry, and `updateSaved` refuses (`reason: "taken"`) to move an
-entry onto a code another holds. An entry not in that shape is dropped on read; a malformed
+entry onto a code another holds. `archiveSaved` puts an entry away as outdated where it
+stands, optionally naming another saved code that replaced it, and `unarchiveSaved` brings it
+back; an update keeps the archive, a renamed replacement is followed, and a deleted one
+leaves the codes it replaced archived with no `replacedBy`. `list.ts`'s `status` filter
+(`active` by default) keeps archived entries out of the list until asked for. An entry not in that shape is dropped on read; a malformed
 value or an empty round is dropped rather than the entry. When `combi-name:saved:v2` is
 absent, `readSaved` reads the list from before rounds, `combi-name:saved`, converts it and
 writes the new key; it never writes the old key, so a rolled-back site still finds the codes

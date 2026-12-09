@@ -18,6 +18,8 @@ import {
 	activeFilters,
 	DEFAULT_SORT,
 	filterList,
+	inStatus,
+	isArchived,
 	type ListFilter,
 	type ListSort,
 	NO_FILTER,
@@ -42,6 +44,10 @@ interface Props {
 	onopen: (entry: SavedCode, tab?: TabName) => void
 	oncopy: (entry: SavedCode) => void
 	ondelete: (entry: SavedCode) => void
+	/** Archive was confirmed, naming the saved code that replaced the entry, or null when it is just outdated. */
+	onarchive: (entry: SavedCode, replacedBy: string | null) => void
+	/** Restore on an archived entry: back into use. */
+	onrestore: (entry: SavedCode) => void
 	/** The search; the filter panel counts with it. */
 	query?: string
 	filter?: ListFilter
@@ -59,6 +65,8 @@ let {
 	onopen,
 	oncopy,
 	ondelete,
+	onarchive,
+	onrestore,
 	query = $bindable(""),
 	filter = $bindable(NO_FILTER),
 	sort = DEFAULT_SORT,
@@ -75,6 +83,8 @@ const m = $derived(messagesFor(lang))
 $effect(() => onLangChange(document, (next) => (lang = next)))
 
 const shown = $derived(sortList(filterList(entries, query, filter), sort))
+/** The codes the status shows, which the count says the shown ones are out of. */
+const total = $derived(entries.filter((entry) => inStatus(entry, filter.status)).length)
 const active = $derived(activeFilters(filter))
 
 /** Each pick of the filter as a tag that takes it away, in the panel's order. */
@@ -107,6 +117,15 @@ const tags = $derived.by(() => {
 						next: { ...filter, rounds: "any" as const },
 					},
 				]),
+		...(filter.status === "active"
+			? []
+			: [
+					{
+						name: m.combi.list.statuses[filter.status],
+						icon: null,
+						next: { ...filter, status: "active" as const },
+					},
+				]),
 	]
 })
 const money = $derived(new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 0 }))
@@ -128,6 +147,31 @@ const toggleNames = (code: string, label: string) => {
 }
 /** The code whose Delete was pressed once and now asks to be pressed again. */
 let arming = $state<string | null>(null)
+
+/** The code whose Archive is open, asking what replaced it, and the pick so far ("" for nothing). */
+let archiving = $state<string | null>(null)
+let replacement = $state("")
+
+/** What can replace an entry: every other code in use, in the list's order. */
+const replacementsFor = (code: string) => entries.filter((entry) => entry.code !== code && !isArchived(entry))
+
+const startArchive = (entry: SavedCode) => {
+	if (archiving === entry.code) {
+		archiving = null
+		return
+	}
+	archiving = entry.code
+	replacement = ""
+}
+
+const confirmArchive = (entry: SavedCode) => {
+	archiving = null
+	onarchive(entry, replacement === "" ? null : replacement)
+}
+
+/** The saved entry that replaced an archived one, when it is still saved. */
+const replacementOf = (entry: SavedCode) =>
+	entry.replacedBy === undefined ? undefined : entries.find((saved) => saved.code === entry.replacedBy)
 
 const toggle = (code: string) => {
 	if (expanded.has(code)) {
@@ -186,6 +230,7 @@ const remove = (entry: SavedCode) => {
 		return
 	}
 	arming = null
+	if (archiving === entry.code) archiving = null
 	expanded.delete(entry.code)
 	sharing.delete(entry.code)
 	for (const key of [...named]) if (key.startsWith(`${entry.code}\n`)) named.delete(key)
@@ -222,7 +267,7 @@ const remove = (entry: SavedCode) => {
 
 	{#if entries.length > 0}
 		<div row class="active">
-			<span>{m.combi.list.shown(shown.length, entries.length)}</span>
+			<span>{m.combi.list.shown(shown.length, total)}</span>
 			{#each tags as tag (tag.name)}
 				<button
 					type="button"
@@ -286,6 +331,9 @@ const remove = (entry: SavedCode) => {
 								<!-- Open, the Run line says it all, and the note shows whole. -->
 							{:else if run !== null}
 								<span class="badges">
+									{#if isArchived(entry)}
+										<Tag tone="filled">{m.combi.list.archivedTag}</Tag>
+									{/if}
 									<Tag tone={run.modeKey}>{run.mode}</Tag>
 									<Tag tone="outlined">{run.episode}</Tag>
 									{#each run.goalNames as name (name)}
@@ -550,6 +598,23 @@ const remove = (entry: SavedCode) => {
 								{/snippet}
 								{@render line("runLog", m.combi.list.note, noteBody)}
 							</div>
+							{#if entry.archivedAt !== undefined}
+								{@const newer = replacementOf(entry)}
+								<div row class="archived">
+									<span>{m.combi.list.archivedOn(date.format(entry.archivedAt))}</span>
+									{#if newer !== undefined}
+										<span class="sep" aria-hidden="true">·</span>
+										<span>{m.combi.list.replacedBy}</span>
+										<button
+											type="button"
+											class="link replacement"
+											aria-label={m.combi.list.openReplacement(combiSectionOf(newer.code))}
+											onclick={() => onopen(newer)}>
+											{combiSectionOf(newer.code)}
+										</button>
+									{/if}
+								</div>
+							{/if}
 							<div class="foot">
 								<span class="saved">{m.combi.list.saved(date.format(entry.savedAt))}</span>
 								<div class="actions">
@@ -566,6 +631,18 @@ const remove = (entry: SavedCode) => {
 											{m.combi.list.delete}
 										</Button>
 									{/if}
+									{#if isArchived(entry)}
+										<Button aria-label={m.combi.list.restoreCode(game)} onclick={() => onrestore(entry)}>
+											{m.combi.list.restore}
+										</Button>
+									{:else}
+										<Button
+											aria-label={m.combi.list.archiveCode(game)}
+											aria-expanded={archiving === entry.code}
+											onclick={() => startArchive(entry)}>
+											{m.combi.list.archive}
+										</Button>
+									{/if}
 									<Button
 										aria-label={m.combi.list.shareCode(game)}
 										aria-expanded={sharing.has(entry.code)}
@@ -580,6 +657,30 @@ const remove = (entry: SavedCode) => {
 									</Button>
 								</div>
 							</div>
+							{#if archiving === entry.code && !isArchived(entry)}
+								<div class="archive-box">
+									<label class="archive-field">
+										<span class="label">{m.combi.list.replacedBy}</span>
+										<select
+											class="archive-pick"
+											name="replaced-by"
+											value={replacement}
+											onchange={(event) => (replacement = event.currentTarget.value)}>
+											<option value="">{m.combi.list.justOutdated}</option>
+											{#each replacementsFor(entry.code) as other (other.code)}
+												{@const title = descriptionTitle(other.description)}
+												<option value={other.code}>
+													{title === "" ? combiSectionOf(other.code) : `${combiSectionOf(other.code)} · ${title}`}
+												</option>
+											{/each}
+										</select>
+									</label>
+									<div class="actions">
+										<Button variant="ghost" onclick={() => (archiving = null)}>{m.combi.list.cancel}</Button>
+										<Button variant="primary" onclick={() => confirmArchive(entry)}>{m.combi.list.archive}</Button>
+									</div>
+								</div>
+							{/if}
 							{#if sharing.has(entry.code)}
 								<ShareBox entry={{ code: entry.code, note: entry.description, rounds: entry.rounds ?? [] }} />
 							{/if}
@@ -1159,6 +1260,57 @@ const remove = (entry: SavedCode) => {
 	display: flex;
 	flex-flow: row wrap;
 	gap: 6px;
+}
+
+/* An archived row says so above its foot, and links the code that replaced it. */
+.archived {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+
+.archived .replacement {
+	font-family: var(--mono);
+}
+
+/* Archive's question, under the row's actions: what replaced it, then Cancel or Archive. */
+.archive-box {
+	display: flex;
+	flex-flow: row wrap;
+	gap: 8px 12px;
+	align-items: end;
+	justify-content: space-between;
+}
+
+.archive-field {
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.archive-field .label {
+	color: var(--muted);
+	font-size: 0.75rem;
+}
+
+.archive-pick {
+	min-width: 0;
+	min-height: var(--ctl);
+	padding: 3px 10px;
+	border: var(--border) solid var(--ink);
+	border-radius: var(--radius-ctl);
+	background: var(--surface-2);
+	color: var(--text);
+	font: inherit;
+}
+
+.archive-pick:focus-visible {
+	outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+	outline-offset: 0;
 }
 
 /* Delete, before it is armed, reads as a quiet danger. */
