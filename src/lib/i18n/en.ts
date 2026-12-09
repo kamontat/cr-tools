@@ -433,7 +433,7 @@ export const en = {
 			randomBoost: "Slots 6-7. The random boost the run wants, or none.",
 			cookiePower: "Slots 8-10. The cookie power+ selections, one slot per group, or none of a group.",
 			rounds:
-				"What each run brought home: score, money, exp, boxes (0 to 5) and the time in seconds, each one number and each optional. The list shows the average of what was filled in. Saved with the code and sent in the share link, never in the code.",
+				"What each run brought home: score, money, exp, boxes (0 to 5) and the time in seconds, each one number and each optional. The list shows the average of what was filled in, and for boxes the count reached most often with its share of rounds, like 2 (80%). Saved with the code and sent in the share link, never in the code.",
 			treasureOrder: "Whether the treasure slots must be filled in this order, or the treasures fit in any order.",
 			note: "A note for yourself: what the build is for. It is saved with the code and travels in the share link, never in the code.",
 		},

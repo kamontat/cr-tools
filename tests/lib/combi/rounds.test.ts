@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import {
 	averageOf,
+	commonBoxes,
 	isEmptyRound,
 	parseRoundValue,
 	readRoundLine,
@@ -55,6 +56,24 @@ describe("roundAverage", () => {
 
 	test("boxes stay as they are", () => {
 		expect(roundAverage("boxes", 7)).toBe(7)
+	})
+})
+
+describe("commonBoxes", () => {
+	test("the box count most rounds reached, and its share of the rounds that noted boxes", () => {
+		expect(commonBoxes([{ boxes: 2 }, { boxes: 2 }, { boxes: 1 }, { boxes: 2 }, { boxes: 2 }, { money: 5 }])).toEqual({
+			boxes: 2,
+			percent: 80,
+		})
+	})
+
+	test("a tie goes to more boxes, and the share rounds to a whole percent", () => {
+		expect(commonBoxes([{ boxes: 1 }, { boxes: 3 }, { boxes: 0 }])).toEqual({ boxes: 3, percent: 33 })
+	})
+
+	test("0 boxes counts, and no round with boxes gives null", () => {
+		expect(commonBoxes([{ boxes: 0 }])).toEqual({ boxes: 0, percent: 100 })
+		expect(commonBoxes([{ money: 1 }, {}])).toBeNull()
 	})
 })
 
