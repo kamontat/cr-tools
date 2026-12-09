@@ -698,7 +698,7 @@ const remove = (entry: SavedCode) => {
 	flex-direction: column;
 	gap: var(--gap);
 	min-width: 0;
-	/* The list sits beside the docked editor, so it reads its own width, not the window's. */
+	/* The list sits beside the docked filter panel, so it reads its own width, not the window's. */
 	container: list / inline-size;
 }
 

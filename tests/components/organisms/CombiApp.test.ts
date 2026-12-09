@@ -63,7 +63,7 @@ afterEach(() => {
 	vi.restoreAllMocks()
 })
 
-const rows = () => screen.getAllByRole("listitem").filter((item) => item.matches("li.entry"))
+const rows = () => screen.queryAllByRole("listitem").filter((item) => item.matches("li.entry"))
 /** The saved entry's row, opened so its actions show. */
 const expandRow = async (code: string) => {
 	const row = rows().find((item) => item.textContent?.includes(combiSectionOf(code))) as HTMLElement
@@ -97,7 +97,7 @@ test("New code opens the editor, and the address bar follows its code", async ()
 	await fireEvent.click(button(en.combi.list.newCode))
 	expect(editor()).not.toBeNull()
 	expect(location.hash).toMatch(/^#1-/)
-	await fireEvent.click(button(en.frame.close))
+	await fireEvent.click(button(en.combi.editor.back))
 	expect(editor()).toBeNull()
 	expect(location.hash).toBe("")
 })
@@ -109,7 +109,6 @@ test("Save adds a third entry, and Copy copies the 10 characters", async () => {
 	await fireEvent.click(button(en.combi.list.newCode))
 	await fireEvent.click(button(en.combi.editor.save))
 	expect(stored()).toHaveLength(3)
-	expect(rows()).toHaveLength(3)
 	const code = stored()[0]?.code ?? ""
 	expect(notice()).toBe(en.combi.notices.saved(combiSectionOf(code)))
 
@@ -201,7 +200,7 @@ test("an old share link opens with its note and its money range as two rounds, a
 	expect(saved[0]?.rounds).toEqual([{ money: 12000 }, { money: 15000 }])
 
 	// The same link again opens the saved entry rather than a second copy.
-	await fireEvent.click(button(en.frame.close))
+	await fireEvent.click(button(en.combi.editor.back))
 	history.replaceState(null, "", `/combi-name/${shareHashFor(linkCode, "Farm run")}`)
 	window.dispatchEvent(new HashChangeEvent("hashchange"))
 	await waitFor(() => expect(notice()).toBe(en.combi.notices.linkSaved("Farm run")))
@@ -270,13 +269,17 @@ test("Update rewrites the open entry, and Delete removes it and closes the edito
 	expect(notice()).toBe(en.combi.notices.deleted(combiSectionOf(scoreCode)))
 })
 
-test("from 1100px the editor sits beside the list, and the list stays in use", async () => {
-	viewport(1100)
+test("from 1100px too the editor takes the list's place, so only one code is ever open on screen", async () => {
+	viewport(1440)
 	render(CombiApp)
 	await fireEvent.click(button(en.combi.list.newCode))
-	expect(editor()?.getAttribute("data-layout")).toBe("docked")
+	expect(editor()?.getAttribute("data-layout")).toBe("view")
 	noPopup()
-	expect(button(en.combi.list.newCode)).toBeTruthy()
+	expect(screen.queryByRole("button", { name: en.combi.list.newCode })).toBeNull()
+	expect(rows()).toHaveLength(0)
+	await fireEvent.click(button(en.combi.editor.back))
+	await waitFor(() => expect(editor()).toBeNull())
+	expect(rows()).toHaveLength(2)
 })
 
 const noteBox = () => screen.getByRole("textbox", { name: en.combi.editor.note }) as HTMLTextAreaElement
@@ -327,7 +330,7 @@ const dismissNotice = () => {
 	shown?.click()
 }
 
-test("a paste over unsaved edits in the docked editor is refused, and the edits stay", async () => {
+test("a paste over unsaved edits in the editor is refused, and the edits stay", async () => {
 	viewport(1440)
 	render(CombiApp)
 	await openEntry(scoreCode)
@@ -339,7 +342,7 @@ test("a paste over unsaved edits in the docked editor is refused, and the edits 
 	expect(location.hash).toBe(`#${scoreCode}`)
 })
 
-test("a paste over an unedited docked editor opens the pasted code", async () => {
+test("a paste over an unedited editor opens the pasted code", async () => {
 	viewport(1440)
 	render(CombiApp)
 	await fireEvent.click(button(en.combi.list.newCode))
@@ -377,31 +380,15 @@ test("a browser that refuses to rewrite the address bar does not break the edito
 	expect(editor()).not.toBeNull()
 })
 
-/** The docked editor open on the score entry, with a note nobody saved. */
-const editedDocked = async () => {
-	viewport(1440)
+/** The editor open on the score entry, with a note nobody saved. */
+const edited = async () => {
 	render(CombiApp)
 	await openEntry(scoreCode)
 	await editNote("Edited")
 }
 
-test("opening another row over unsaved edits in the docked editor is refused, and the edits stay", async () => {
-	await editedDocked()
-	await openEntry(moneyCode)
-	expect(notice()).toBe(en.combi.notices.unsavedEdits)
-	expect(noteBox().value).toBe("Edited")
-	expect(location.hash).toBe(`#${scoreCode}`)
-})
-
-test("New code over unsaved edits in the docked editor is refused, and the edits stay", async () => {
-	await editedDocked()
-	await fireEvent.click(button(en.combi.list.newCode))
-	expect(notice()).toBe(en.combi.notices.unsavedEdits)
-	expect(noteBox().value).toBe("Edited")
-})
-
 test("a new link in the address bar over unsaved edits is refused, and the address bar goes back", async () => {
-	await editedDocked()
+	await edited()
 	history.replaceState(null, "", `/combi-name/#${linkCode}`)
 	window.dispatchEvent(new HashChangeEvent("hashchange"))
 	await Promise.resolve()
@@ -410,15 +397,7 @@ test("a new link in the address bar over unsaved edits is refused, and the addre
 	expect(location.hash).toBe(`#${scoreCode}`)
 })
 
-test("pressing the open entry's own row again keeps its edits, without a word", async () => {
-	await editedDocked()
-	await openEntry(scoreCode)
-	expect(noteBox().value).toBe("Edited")
-	expect(notice()).toBe("")
-})
-
-test("a row's line opens the editor on that line's tab, and on the open entry switches the tab", async () => {
-	viewport(1440)
+test("a row's line opens the editor on that line's tab", async () => {
 	render(CombiApp)
 	const game = combiSectionOf(scoreCode)
 	const selected = () => screen.getByRole("tab", { selected: true }).textContent ?? ""
@@ -426,28 +405,25 @@ test("a row's line opens the editor on that line's tab, and on the open entry sw
 	await fireEvent.click(button(en.combi.list.editSection(en.combi.editor.tabs.boosts, game)))
 	expect(location.hash).toBe(`#${scoreCode}`)
 	expect(selected()).toContain(en.combi.editor.tabs.boosts)
-	await fireEvent.click(button(en.combi.list.editSection(en.combi.editor.tabs.treasures, game)))
-	expect(selected()).toContain(en.combi.editor.tabs.treasures)
 	// The editor's own tabs still answer afterwards.
 	await fireEvent.click(screen.getByRole("tab", { name: new RegExp(en.combi.editor.tabs.cookies) }))
 	expect(selected()).toContain(en.combi.editor.tabs.cookies)
 })
 
-test("with no edits, another row opens straight away", async () => {
-	viewport(1440)
+test("back from one entry, another row opens straight away", async () => {
 	render(CombiApp)
 	await openEntry(scoreCode)
+	await fireEvent.click(button(en.combi.editor.back))
 	await openEntry(moneyCode)
 	expect(location.hash).toBe(`#${moneyCode}`)
 	expect(notice()).toBe("")
 })
 
-test("closing the docked editor puts focus on New code, not nowhere", async () => {
-	viewport(1440)
+test("leaving the editor puts focus on New code, not nowhere", async () => {
 	render(CombiApp)
 	await openEntry(scoreCode)
-	button(en.frame.close).focus()
-	await fireEvent.click(button(en.frame.close))
+	button(en.combi.editor.back).focus()
+	await fireEvent.click(button(en.combi.editor.back))
 	await waitFor(() => expect(document.activeElement).toBe(button(en.combi.list.newCode)))
 })
 
@@ -459,16 +435,14 @@ test("Delete puts focus on New code, not nowhere", async () => {
 	await waitFor(() => expect(document.activeElement).toBe(button(en.combi.list.newCode)))
 })
 
-test("a row's Delete, pressed twice, removes the entry and closes an editor open on it", async () => {
+test("a row's Delete, pressed twice, removes the entry", async () => {
 	render(CombiApp)
-	await openEntry(scoreCode)
-	expect(editor()).toBeTruthy()
 	const game = combiSectionOf(scoreCode)
+	await expandRow(scoreCode)
 	await fireEvent.click(button(en.combi.list.deleteCode(game)))
 	await fireEvent.click(button(en.combi.list.confirmDeleteCode(game)))
 	expect(rows()).toHaveLength(1)
 	expect(rows()[0]?.textContent).toContain(combiSectionOf(moneyCode))
-	expect(editor()).toBeNull()
 	expect(notice()).toBe(en.combi.notices.deleted(game))
 	expect(stored().map((entry) => entry.code)).toEqual([moneyCode])
 })
@@ -578,20 +552,12 @@ test("below 700px Filter opens a sheet from the bottom", async () => {
 	expect(screen.getByRole("dialog", { name: list.filter }).getAttribute("data-layout")).toBe("sheet")
 })
 
-test("the docked editor and the filter panel take turns: Filter sets the editor aside, its edits kept, and a row brings the editor back", async () => {
+test("a row opened with the filter panel docked shuts the panel, and the editor takes the page", async () => {
 	render(CombiApp)
-	await openEntry(scoreCode)
-	await editNote("kept while filtering")
 	await fireEvent.click(filterButton())
 	expect(viewPanel()).toBeTruthy()
-	expect(editorPanel()).toBeNull()
-	await fireEvent.click(button(en.frame.close))
-	expect(viewPanel()).toBeNull()
-	expect(noteBox().value).toBe("kept while filtering")
-
-	await fireEvent.click(sortButton())
-	expect(editorPanel()).toBeNull()
 	await openEntry(scoreCode)
 	expect(viewPanel()).toBeNull()
-	expect(noteBox().value).toBe("kept while filtering")
+	expect(editorPanel()?.getAttribute("data-layout")).toBe("view")
+	expect(rows()).toHaveLength(0)
 })

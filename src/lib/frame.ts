@@ -18,8 +18,9 @@ export const FULL_MIN_WIDTH = 1100
 export const RAIL_MIN_WIDTH = 700
 
 /**
- * From this width the combi editor sits beside the saved list; below it, the
- * editor takes the list's place on the page. Neither ever opens over the page.
+ * From this width the combi list's filter panel sits beside the saved list;
+ * below it, the panel opens over the page. The editor takes the list's place
+ * at every width.
  */
 export const DOCK_MIN_WIDTH = 1100
 

@@ -203,12 +203,12 @@ The page is the **saved list**:
 **The editor** opens from New code or a row, never as a pop-up (owner's
 change, 2026-11-22: no sheet or panel stacked over the list):
 
-- **Below 1100px** it takes the list's place on the page, with a ← back to the
+- At every width it takes the list's place on the page, with a ← back to the
   list in its header; opening it adds a step to the browser's history, so Back
-  returns to the list too, scrolled where it was.
-- **From 1100px** it sits beside the list, which stays usable. It keeps its
-  resizable width, and the list always keeps at least 360px.
-- Header: "New code" or "Edit code", and ✕ (← when it is in the list's place).
+  returns to the list too, scrolled where it was. (Owner's change, 2026-12-10:
+  it no longer sits beside the list from 1100px; beside the list it gave
+  nothing, and it was easy to lose which code was open.)
+- Header: "New code" or "Edit code", and ←.
 - The 10-character code, large, with a one-line summary and the full code in
   small type under it.
 - Tabs: **Main** (mode, goal, episode, floor for the tower, starting action),
