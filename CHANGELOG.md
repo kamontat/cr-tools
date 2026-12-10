@@ -2,7 +2,7 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-10: Boxes as the most common count, archived codes, and the editor takes the page
+## 2026-12-10: Boxes as the most common count, archived codes, the editor takes the page, and a one-step file restore
 
 ### Features
 
@@ -23,6 +23,10 @@ What changed in this project and why, newest first.
   width, with its back arrow and a step in the browser's history; from 1100px it no longer
   sits beside the list. The Filter and Sort panel still sits beside the list there, and
   opening a code shuts it.
+- Restoring from a file takes three clicks: Restore, From file, then Open in the file
+  picker. A file with new codes is added at once, with no second Restore press; a file that
+  is no backup, comes from a newer site, holds nothing new or cannot be stored still stops at
+  the preview to say why.
 
 ### Decisions
 
@@ -37,6 +41,9 @@ What changed in this project and why, newest first.
   lose which code was open. With the list hidden while the editor is open, New code and the
   rows no longer need the unsaved-edits guard; a link or a paste still keeps edits nobody
   saved.
+- Only the file source restores at once: picking the file is already a deliberate choice of
+  what to restore. The clipboard, a link and pasted text can hold something unexpected, so
+  they keep the preview before Restore.
 
 ## 2026-12-02: Rounded averages
 
