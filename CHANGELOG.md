@@ -2,19 +2,41 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-10: Boxes as the most common count
+## 2026-12-10: Boxes as the most common count, archived codes, and the editor takes the page
+
+### Features
+
+- A saved code can be archived when it is outdated or a better code replaced it. Archive on
+  an open row asks what replaced it, offering the other saved codes in use or nothing, and
+  keeps the code in place with its note and rounds.
+- Archived codes leave the saved list, its count and Home's latest codes. A Status filter
+  (In use, Archived, All; In use by default) brings them back.
+- An open archived row says when it was archived and links the code that replaced it, which
+  opens in the editor; Restore brings the code back into use. Backups keep both.
 
 ### Improvements
 
 - A saved row shows boxes as the count the most rounds reached and its share of the rounds
   that noted boxes, like `2 (80%)` for four rounds of 2 boxes and one of 1, instead of an
   average. A tie goes to more boxes. The Run results help text, in Thai and English, says so.
+- New code, Edit and a row's line open the combi editor in the saved list's place at every
+  width, with its back arrow and a step in the browser's history; from 1100px it no longer
+  sits beside the list. The Filter and Sort panel still sits beside the list there, and
+  opening a code shuts it.
 
 ### Decisions
 
 - Boxes are whole counts from 0 to 5, so an average hides how often a run reaches a count;
   the most common count with its share says that directly. Sorting by boxes still ranks by
   the average.
+- Archived codes are hidden behind a filter rather than kept in the list dimmed, so the
+  list stays about the codes in use. Editing an archived code keeps it archived, a renamed
+  replacement is followed, and deleting a replacement leaves the old code archived as
+  simply outdated.
+- Beside the list the editor gave nothing, and with every row still in reach it was easy to
+  lose which code was open. With the list hidden while the editor is open, New code and the
+  rows no longer need the unsaved-edits guard; a link or a paste still keeps edits nobody
+  saved.
 
 ## 2026-12-02: Rounded averages
 

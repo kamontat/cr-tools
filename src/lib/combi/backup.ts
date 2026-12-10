@@ -9,7 +9,15 @@
 import { readBackup } from "#lib/backup"
 import { CodeError, type Issue, issue } from "./issues"
 import { readRounds } from "./rounds"
-import { canonicalCode, cleanDescription, type ParsedCode, parseSaved, type SavedCode, type SkippedLine } from "./saved"
+import {
+	archiveOf,
+	canonicalCode,
+	cleanDescription,
+	type ParsedCode,
+	parseSaved,
+	type SavedCode,
+	type SkippedLine,
+} from "./saved"
 
 /** Each entry as the file keeps it; an entry with no rounds has no `rounds` field. */
 export function exportCodes(entries: readonly SavedCode[]): unknown[] {
@@ -18,6 +26,7 @@ export function exportCodes(entries: readonly SavedCode[]): unknown[] {
 		description: entry.description,
 		savedAt: entry.savedAt,
 		...(entry.rounds === undefined || entry.rounds.length === 0 ? {} : { rounds: entry.rounds }),
+		...archiveOf(entry),
 	}))
 }
 
@@ -38,7 +47,14 @@ function entryAt(value: unknown, index: number): { ok: true; entry: ParsedCode }
 		skipped: { line: index + 1, text: `combi-codes[${index}]`, reason },
 	})
 	if (typeof value !== "object" || value === null || Array.isArray(value)) return skip(issue("unreadableLine"))
-	const raw = value as { code?: unknown; description?: unknown; savedAt?: unknown; rounds?: unknown }
+	const raw = value as {
+		code?: unknown
+		description?: unknown
+		savedAt?: unknown
+		rounds?: unknown
+		archivedAt?: unknown
+		replacedBy?: unknown
+	}
 	if (typeof raw.code !== "string") return skip(issue("unreadableLine"))
 	let code: string
 	try {
@@ -56,7 +72,18 @@ function entryAt(value: unknown, index: number): { ok: true; entry: ParsedCode }
 			...(typeof raw.savedAt === "number" && raw.savedAt > 0 && !Number.isNaN(new Date(raw.savedAt).getTime())
 				? { savedAt: raw.savedAt }
 				: {}),
+			...archiveOf({ archivedAt: raw.archivedAt, replacedBy: replacementOf(raw.replacedBy) }),
 		},
+	}
+}
+
+/** A replacement as the page writes its code, or nothing when it does not read. */
+function replacementOf(value: unknown): string | undefined {
+	if (typeof value !== "string") return undefined
+	try {
+		return canonicalCode(value.trim())
+	} catch {
+		return undefined
 	}
 }
 

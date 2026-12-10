@@ -52,6 +52,23 @@ test("five saved codes show three, newest first, with the note's first line", ()
 	expect(items[2]?.textContent).toContain("Note 2")
 })
 
+test("archived codes are left out of the latest", () => {
+	window.localStorage.setItem(
+		SAVED_KEY,
+		JSON.stringify(
+			codes.map((code, index) => ({
+				code,
+				description: `Note ${index}`,
+				savedAt: 9000 - index,
+				...(index % 2 === 0 ? { archivedAt: 9500 } : {}),
+			})),
+		),
+	)
+	render(HomeSaved)
+	const items = screen.getAllByRole("listitem")
+	expect(items.map((item) => item.textContent?.match(/Note \d/)?.[0])).toEqual(["Note 1", "Note 3"])
+})
+
 test("each code is a card with its 10 characters as tiles and the shared Copy button", () => {
 	seed(1)
 	render(HomeSaved)
