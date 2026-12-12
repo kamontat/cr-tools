@@ -121,9 +121,6 @@ const FIELDS: Readonly<Record<string, string>> = {
 	episode: "episode",
 	floor: "floor",
 	action: "action",
-	cookie: "roles",
-	relay: "roles",
-	pet: "roles",
 	treasures: "order",
 	treasureOrder: "order",
 	boosts: "boosts",
@@ -134,8 +131,8 @@ const FIELDS: Readonly<Record<string, string>> = {
 let body = $state<HTMLElement | null>(null)
 let foot = $state<HTMLElement | null>(null)
 
-/** Which role's picker the Cookies tab shows. */
-let role = $state<Role>("cookie")
+/** Whose picker the Cookies tab has open, if any. */
+let role = $state<Role | null>(null)
 
 /**
  * Selects the tab that owns a group of characters — and on the Cookies tab
@@ -145,7 +142,11 @@ async function jump(group: string) {
 	const owner = jumpTab(group)
 	if (owner === null || body === null) return
 	pickTab(owner)
-	if ((ROLES as readonly string[]).includes(group)) role = group as Role
+	// A role's picker is a pop-up, which focuses its own pick.
+	if ((ROLES as readonly string[]).includes(group)) {
+		role = group as Role
+		return
+	}
 	await tick()
 	const slot = /^treasure(\d)$/.exec(group)
 	const field = Object.hasOwn(FIELDS, group) ? FIELDS[group] : undefined

@@ -4,6 +4,7 @@ import type { Messages } from "#lib/i18n/messages"
 import Chips from "#components/atoms/Chips.svelte"
 import EntryPicker from "#components/molecules/EntryPicker.svelte"
 import Field from "#components/molecules/Field.svelte"
+import Overlay from "#components/molecules/Overlay.svelte"
 import { type Draft, limitsFor, setRole } from "#lib/combi/draft"
 import { entryOf, entryOptions, episodeName, ROLES, type Role, roleName, sectionOf } from "#lib/combi/editor"
 
@@ -12,9 +13,9 @@ interface Props {
 	uid: string
 	draft: Draft
 	m: Messages
-	/** Which role's picker shows; the shell holds it so a jump from the code can choose it. */
-	role: Role
-	onrole: (role: Role) => void
+	/** Whose picker is open, or null for none; the shell holds it so a jump from the code can open one. */
+	role: Role | null
+	onrole: (role: Role | null) => void
 	onchange: (draft: Draft) => void
 }
 
@@ -22,10 +23,10 @@ let { uid, draft, m, role, onrole, onchange }: Props = $props()
 
 const loadout = $derived(draft.picks.loadout)
 const noRelay = $derived(!limitsFor(draft).relay)
-/** Relay on an episode with none falls back to the cookie, as a switched-off tab falls back to Main. */
-const shown = $derived<Role>(role === "relay" && noRelay ? "cookie" : role)
+/** The relay's picker never opens on an episode with none. */
+const open = $derived<Role | null>(role === "relay" && noRelay ? null : role)
 
-const chips = $derived(
+const tiles = $derived(
 	ROLES.map((value) => ({
 		value,
 		label: `${m.combi.describe.fields[value]}: ${roleName(value, loadout[value], m)}`,
@@ -34,58 +35,62 @@ const chips = $derived(
 	})),
 )
 
-const anyName = $derived(shown === "pet" ? m.combi.editor.anyPet : m.combi.editor.anyCookie)
-const options = $derived(entryOptions(sectionOf(shown), [loadout[shown]], anyName))
-const value = $derived(loadout[shown])
-</script>
+const help = $derived(ROLES.map((value) => m.combi.help[value]).join(" "))
 
-<div class="roles">
-	<Chips
-		label={m.combi.editor.roles}
-		options={chips}
-		tiles
-		value={[shown]}
-		onchange={([next]) => next && onrole(next as Role)} />
-	{#if noRelay}
-		<p class="note">{m.combi.editor.noRelay(episodeName(draft))}</p>
-	{/if}
-</div>
+function pick(id: string | null) {
+	if (open === null) return
+	onchange(setRole(draft, open, id))
+	onrole(null)
+}
+</script>
 
 <!-- The field id is `roles`, not one named after cookies: a content blocker hides those (project-components). -->
 <Field
 	id="{uid}-roles"
-	label={m.combi.describe.fields[shown]}
-	help={m.combi.help[shown]}
-	helpLabel={m.combi.editor.help}>
-	{#if value !== null}
-		<button type="button" class="clear" onclick={() => onchange(setRole(draft, shown, null))}>
-			{m.combi.editor.clear}
-		</button>
-	{/if}
-	{#key shown}
-		<EntryPicker
-			label={m.combi.describe.fields[shown]}
-			searchLabel={m.combi.editor.search}
-			noMatchLabel={m.combi.editor.noMatch}
-			{options}
-			{value}
-			onpick={(id) => onchange(setRole(draft, shown, id))} />
-	{/key}
+	label={m.combi.editor.tabs.cookies}
+	{help}
+	helpLabel={m.combi.editor.help}
+	note={noRelay ? m.combi.editor.noRelay(episodeName(draft)) : undefined}>
+	<Chips
+		label={m.combi.editor.roles}
+		options={tiles}
+		value={[]}
+		tiles
+		opener
+		onchange={([next]) => next && onrole(next as Role)} />
 </Field>
 
+{#if open !== null}
+	<Overlay
+		id="entry-picker"
+		title={m.combi.describe.fields[open]}
+		open={true}
+		onclose={() => onrole(null)}
+		closeLabel={m.frame.close}
+		resizeLabel={m.frame.resize}
+		expandLabel={m.frame.expand}
+		focus={'[aria-pressed="true"]'}>
+		{#snippet actions()}
+			{#if loadout[open] !== null}
+				<button type="button" class="clear" onclick={() => pick(null)}>{m.combi.editor.clear}</button>
+			{/if}
+		{/snippet}
+		<EntryPicker
+			label={m.combi.describe.fields[open]}
+			searchLabel={m.combi.editor.search}
+			noMatchLabel={m.combi.editor.noMatch}
+			options={entryOptions(
+				sectionOf(open),
+				[loadout[open]],
+				open === "pet" ? m.combi.editor.anyPet : m.combi.editor.anyCookie,
+			)}
+			value={loadout[open]}
+			onpick={pick} />
+	</Overlay>
+{/if}
+
 <style>
-.roles {
-	gap: 6px;
-}
-
-.note {
-	margin: 0;
-	color: var(--muted);
-	font-size: 0.8125rem;
-}
-
 .clear {
-	align-self: flex-start;
 	min-height: 32px;
 	padding: 4px 12px;
 	border: 1px solid var(--line);

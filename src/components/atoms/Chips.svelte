@@ -7,13 +7,18 @@ interface Props {
 	multiple?: boolean
 	/** Lay the options out as a grid of cells, the icon on top and the label centred under it, like the episodes. */
 	tiles?: boolean
+	/**
+	 * Each option opens a pop-up rather than being picked: no pressed state,
+	 * `aria-haspopup="dialog"`, and a click reports the option alone.
+	 */
+	opener?: boolean
 	onchange: (value: string[]) => void
 }
 
-let { label, options, value, multiple = false, tiles = false, onchange }: Props = $props()
+let { label, options, value, multiple = false, tiles = false, opener = false, onchange }: Props = $props()
 
 function pick(option: string) {
-	if (!multiple) return onchange([option])
+	if (opener || !multiple) return onchange([option])
 	onchange(value.includes(option) ? value.filter((v) => v !== option) : [...value, option])
 }
 </script>
@@ -24,7 +29,8 @@ function pick(option: string) {
 		<button
 			type="button"
 			disabled={option.disabled}
-			aria-pressed={value.includes(option.value)}
+			aria-pressed={opener ? undefined : value.includes(option.value)}
+			aria-haspopup={opener ? "dialog" : undefined}
 			onclick={() => pick(option.value)}>
 			{#if option.icon}
 				<img width={tiles ? 40 : 20} height={tiles ? 40 : 20} src={option.icon} alt="" loading="lazy">
