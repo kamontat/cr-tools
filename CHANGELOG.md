@@ -2,6 +2,15 @@
 
 What changed in this project and why, newest first.
 
+## 2026-12-12: Codes ignore spaces
+
+### Improvements
+
+- A code typed in the editor's Type a code box drops every space, before, after and inside
+  it, as it is typed, and the caret stays after the same character.
+- Pasting a code on the combi page drops every space too, so `1-MS 030 00000` opens; before,
+  only the spaces at the ends went and a space inside made the paste no code.
+
 ## 2026-12-10: Boxes as the most common count, archived codes, the editor takes the page, and a one-step file restore
 
 ### Features
