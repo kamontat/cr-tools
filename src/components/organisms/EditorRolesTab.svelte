@@ -5,7 +5,7 @@ import Chips from "#components/atoms/Chips.svelte"
 import EntryPicker from "#components/molecules/EntryPicker.svelte"
 import Field from "#components/molecules/Field.svelte"
 import { type Draft, limitsFor, setRole } from "#lib/combi/draft"
-import { entryOptions, episodeName, ROLES, type Role, roleName, sectionOf } from "#lib/combi/editor"
+import { entryOf, entryOptions, episodeName, ROLES, type Role, roleName, sectionOf } from "#lib/combi/editor"
 
 interface Props {
 	/** Prefix of every field id, unique to this editor. */
@@ -30,6 +30,7 @@ const chips = $derived(
 		value,
 		label: `${m.combi.describe.fields[value]}: ${roleName(value, loadout[value], m)}`,
 		disabled: value === "relay" && noRelay,
+		icon: loadout[value] === null ? null : entryOf(sectionOf(value), loadout[value]).src,
 	})),
 )
 
@@ -42,6 +43,7 @@ const value = $derived(loadout[shown])
 	<Chips
 		label={m.combi.editor.roles}
 		options={chips}
+		tiles
 		value={[shown]}
 		onchange={([next]) => next && onrole(next as Role)} />
 	{#if noRelay}
