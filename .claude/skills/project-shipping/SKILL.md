@@ -51,7 +51,7 @@ The same prefix goes on `gh pr checks`, `gh pr view`, `gh run view` and `gh api`
 3. **Code.** Write the smallest code that passes. Follow the layout in `AGENTS.md` and read
    the skill for the area first (`project-combi-codec`, `project-assets`,
    `project-components`, `project-layouts`, `project-pages`, …): pages in `src/pages/`
-   wrapped in `BaseLayout`, components in an atomic tier under `src/components/` (`atoms/`,
+   wrapped in `AppLayout`, components in an atomic tier under `src/components/` (`atoms/`,
    `molecules/`, `organisms/`), shared TypeScript in `src/lib/`, imports through the
    `#components/*`, `#layouts/*` and `#lib/*` aliases.
 4. **Format, check, test, build.** All must pass before committing:
