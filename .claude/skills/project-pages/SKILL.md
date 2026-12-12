@@ -9,7 +9,7 @@ Pages are the *pages* tier of Atomic Design: a layout (template) filled with rea
 A page holds the copy and data; layouts (`project-layouts` skill) arrange it, and components
 (`project-components` skill) render it.
 
-## The pages today
+## The pages
 
 | Source | URL | What |
 |---|---|---|

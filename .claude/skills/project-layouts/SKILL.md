@@ -102,6 +102,7 @@ A sketch of the shape (the real one is `AppLayout`, above):
 
 ```astro
 ---
+import type { FramePage } from "#lib/frame"
 import type { Pick } from "#lib/i18n/messages"
 
 import Sidebar from "#components/organisms/Sidebar.astro"
@@ -110,22 +111,20 @@ import BaseLayout from "#layouts/BaseLayout.astro"
 
 interface Props {
 	title: Pick
+	current: FramePage
 }
 
-const { title } = Astro.props
+const { title, current } = Astro.props
 ---
 
 <BaseLayout title={title}>
+	<TopBar title={title} />
 	<div row>
-		<Sidebar current={Astro.url.pathname} />
-		<div>
-			<TopBar title={title}>
-				{Astro.slots.has("actions") && <slot name="actions" />}
-			</TopBar>
-			<main>
-				<slot />
-			</main>
-		</div>
+		<Sidebar current={current} />
+		<main>
+			{Astro.slots.has("actions") && <slot name="actions" />}
+			<slot />
+		</main>
 	</div>
 </BaseLayout>
 
@@ -139,7 +138,7 @@ const { title } = Astro.props
 - `Astro.slots.has("actions")` leaves the slot out when a page fills none, rather than
   rendering an empty wrapper.
 - `<div row>` because `@kcstyles/reset.css` makes a bare `div` a column.
-- The page still passes `title`; it reaches `<title>` through `BaseLayout`.
+- The page passes `title`; it reaches `<title>` through `BaseLayout`.
 
 ## Testing
 

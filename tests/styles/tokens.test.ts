@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, test } from "vitest"
 
-// The Sugar Rush look (docs/superpowers/specs/2026-11-25-sugar-rush-look-design.md):
+// The Sugar Rush look (docs/design/look.md):
 // its tokens, its type and its page background.
 
 const root = join(import.meta.dirname, "..", "..")

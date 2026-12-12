@@ -21,8 +21,8 @@ are forwarded by `pnpm run` itself, which is what keeps
 exact versions itself. Bump a version there and in `volta.node` (kept equal to
 `devEngines.runtime.version`); keep `engines.node` covering it. `mise.toml` pins nothing and
 reads these through `idiomatic_version_file_enable_tools`, and CI's `pnpm/setup` reads them
-too (`tests/config/toolchain.test.ts` fails when they drift, or when a Bun file, type or API
-comes back). `pnpm-workspace.yaml` saves exact versions and lists in `allowBuilds` the
+too (`tests/config/toolchain.test.ts` fails when they drift, or on any Bun file, type or
+API). `pnpm-workspace.yaml` saves exact versions and lists in `allowBuilds` the
 dependencies allowed to run install scripts; a new one that needs its script fails
 `pnpm install` with `ERR_PNPM_IGNORED_BUILDS` until `pnpm approve-builds <name>` adds it.
 Tests read files with `node:fs` (`readFile`, `existsSync`, `globSync`) and spawn with
@@ -111,9 +111,8 @@ extension; `#scripts/*` adds `.ts` (`./scripts/*.ts`).
 `check:biome` reports without touching anything; `format` applies fixes including unsafe
 ones. `biome.json` extends `@kcconfigs/biome/configs/astro` (tabs, double quotes, no
 semicolons where they are not needed, line width 120; Markdown with two-space indents) and
-skips `.claude/`, `public/` and `docs/superpowers/` — the skills and plans are not
-reformatted, nor is the generated asset index. `AGENTS.md`, `README.md` and `CHANGELOG.md`
-are formatted. Import order is enforced by the organize-imports assist. `biome.json` is
+skips `.claude/` and `public/` — the skills are not reformatted, nor is the generated asset
+index. `AGENTS.md`, `README.md`, `CHANGELOG.md` and `docs/design/` are formatted. Import order is enforced by the organize-imports assist. `biome.json` is
 plain JSON: a comment in it makes Biome refuse the whole config.
 
 ## Dev server

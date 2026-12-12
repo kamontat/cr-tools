@@ -9,8 +9,7 @@ The combi logic is framework-free TypeScript in `src/lib/combi/`, imported as
 `#lib/combi/<module>`, with its tests in `tests/lib/combi/`. None of it touches the DOM, and
 none of it imports from `src/components/`, `src/layouts/` or `src/pages/`. The combi page
 (`src/pages/combi-name/index.astro`, with `CombiApp` and the organisms around it) uses these
-modules; the site spec (`docs/superpowers/specs/2026-11-19-site-redesign-design.md`)
-describes the design. `backup.ts` is the combi page's part of the site backup, and never touches the wire format.
+modules; `docs/design/site.md` describes the design. `backup.ts` is the combi page's part of the site backup, and never touches the wire format.
 
 ## The character tables are the source of truth
 
@@ -50,8 +49,7 @@ set of valid values, and everything else derives from them:
 - `describe.ts` turns a `Combi` into display rows plus an auto/semi-auto verdict
   (`describeCombi`, `describeBuild`), a `Loadout` into its own rows (`describeLoadout`), and
   a full code into its run chips (`describeRun`). It is the only place that decides how a
-  combi or a loadout reads in prose. `entryName` — which appends a note to an entry the site
-  has since dropped — stays private to the file, so that note reads the same wherever a
+  combi or a loadout reads in prose. `entryName` — which appends a note to a retired entry — stays private to the file, so that note reads the same wherever a
   loadout entry is named.
 - `hints.ts` (`hintsFor`) says what each character of a code means, one `CharHint` per
   character, for tooltips on a drawn code. Slot numbers come from the codec's own tables and
@@ -68,8 +66,8 @@ set of valid values, and everything else derives from them:
   same for boosts and episodes, naming the authored key each icon is filed under in
   `public/assets/index.json` and resolving it through `catalog.ts`'s `staticImage`. All
   three carry a parity test against the `ALL_*` arrays. The functions take a `base` to
-  prefix the icon path with, since the icons are served under `/assets/`. The codec still
-  does not model a cookie — this mapping is the page's, not the format's.
+  prefix the icon path with, since the icons are served under `/assets/`. The codec does
+  not model a cookie — this mapping is the page's, not the format's.
 
 To add an episode or cookie power: add it to its character table, its label table, and its
 art table in `art.ts` (and to `EPISODE_LIMITS` if it takes less than a full run). Nothing
@@ -92,8 +90,7 @@ or a character mapping has to change, bump the format version — `LOADOUT_VERSI
 `loadout.ts`, the first character of every full code; `decodeLoadout` rejects any other
 version outright. The ten combi characters carry no version: the game's field leaves no room
 to spend on one, so a bare combi copied out of the game is always read as the current
-version. (The version is still `1` after several breaking layout changes; each time the
-owner chose a break over a bump. `CHANGELOG.md` records which.)
+version. `LOADOUT_VERSION` is `1`.
 
 The layout: 1 mode (`M`, `A`, `S`, or `J` for semi-auto with a jump), 2-3 goal, 4 episode
 (`A` for Any), 5 boost set, 6-7 random boost (`00` for none), 8-10 cookie power+ (one set
@@ -157,7 +154,7 @@ Neither kind is a sentence. A warning is an `Issue` (`{ id, values }`, from `iss
 an error is a `CodeError` carrying one; `parseStat` refuses with an `Issue` and `parseSaved`
 reports a skipped line's `reason` as one. `issueText(issue, m)` words it from
 `combi.issues` in the catalogue, so a page shows it in Thai or English. A `CodeError`'s
-`message` is the English text, so a log reads as it always did. A new message is a new id in
+`message` is the English text, so a log reads in English. A new message is a new id in
 `IssueValues` and `ISSUE_IDS`, a case in `issueText`, and its text in `en.ts` and `th.ts`.
 
 ## The exhaustive test
@@ -208,7 +205,7 @@ them), lowest first, so `0FZ02_0FZ59` is 0FZ at +0-2 or +5-9. Decoding merges ev
 an id in a slot back into one pick; encoding rejects a slot that lists an id twice. Canonical
 form writes maximal runs, +0 as nothing and a one-level run as one digit; within a slot
 picks sort by id alone, while unordered slots sort by their whole written string, levels
-included. No digits reading as +0 is what keeps every earlier code meaning what it did.
+included. A treasure with no level digits reads as +0, so a code without levels keeps its meaning.
 
 `catalog.ts`'s `anyIdFor` is `_` repeated to the section's width — the "anything fits here"
 a cookie, relay or pet slot can carry. It is a value the wire format carries: `encodeLoadout`
@@ -218,7 +215,7 @@ pet"); `hasId` denies it. `_` is outside the `[0-9A-Z]` alphabet every id is wri
 growth of the catalog can collide with it.
 
 `optionsFor("treasures")` leaves out retired entries and any family named in
-`HIDDEN_TREASURE_FAMILIES` (empty today) — but a code can still carry one, so a picker must
+`HIDDEN_TREASURE_FAMILIES` (empty) — but a code can carry one, so a picker must
 add any carried id the offered list lacks to its own options before writing the pick, or
 opening a saved link quietly drops a treasure. A treasure's kind (`kindFor`: `base`,
 `evolved` or `blessed`, from the index's `N` / `E` / `B`) is display only: no slot of the
@@ -239,9 +236,9 @@ lives in the saved list (`saved.ts`), and `localStorage` holds only the editor's
 (`storedTab`, `rememberTab`). A shared link's hash is `#CODE?note=…&round=:12000::3:245&round=:15000` (`shareHashFor`):
 the note is base64url of its UTF-8 bytes, so no space, `+` or `%` gives a chat app a place to
 cut the link, and a value that does not read is no note (`noteInHash`); each round rides as
-one `round=` parameter (`roundsInHash`). Links made before rounds carry
-`&money=12000-15000&time=245` instead; `roundsInHash` reads those as rounds when there is no
-`round=`, and they must keep opening: a shared link never stops working. Every storage call takes the `Storage` as an argument and is wrapped,
+one `round=` parameter (`roundsInHash`). A link with no `round=` may carry
+`&money=12000-15000&time=245`; `roundsInHash` reads those as rounds. A shared link never
+stops working. Every storage call takes the `Storage` as an argument and is wrapped,
 so a browser that refuses storage still works for that visit. `state.ts` also holds the
 editor's open tab (`combi-name:tab`, which `CombiEditor` reads and writes).
 
@@ -254,10 +251,9 @@ back; an update keeps the archive, a renamed replacement is followed, and a dele
 leaves the codes it replaced archived with no `replacedBy`. `list.ts`'s `status` filter
 (`active` by default) keeps archived entries out of the list until asked for. An entry not in that shape is dropped on read; a malformed
 value or an empty round is dropped rather than the entry. When `combi-name:saved:v2` is
-absent, `readSaved` reads the list from before rounds, `combi-name:saved`, converts it and
-writes the new key; it never writes the old key, so a rolled-back site still finds the codes
-as they were at the move. Nothing writes the text export now (the backup is a file, `backup.ts`), but
-`parseSaved` / `importSaved` still read it (each code on its own line, a
+absent, `readSaved` reads the stat-range list under `combi-name:saved`, converts it and
+writes `combi-name:saved:v2`; it never writes `combi-name:saved`. Nothing writes the text
+form (the backup is a JSON file, `backup.ts`); `parseSaved` / `importSaved` read it (each code on its own line, a
 `round: money=12000 time=245` line per round under it, its note quoted with `>`), taking bare codes, shared links and the old
 `money: 1200-1500` stat lines too, canonicalising each code through `decodeFull` /
 `encodeFull`, and adding only codes not already saved.
@@ -267,9 +263,9 @@ optional whole number. It reads them (`readRounds`, `parseRoundValue`), averages
 over the rounds that filled it in (`averageOf`), writes the link form and reads the link and text forms
 (`roundParam`, `readRoundLine`), and converts the old ranges (`roundsFromStats`): no stats give no
 rounds, any range gives two rounds (every minimum, then every maximum, time and single values
-in both), and stats with no range give one. Old storage, backups and links all convert through
-it. `stats.ts` still holds those old `{ min, max }` ranges, only to read what was written
-before rounds.
+in both), and stats with no range give one. Stat ranges in storage, backups and links all convert through
+it. `stats.ts` holds the round fields the Run log edits (`STAT_FIELDS`, `parseStat`,
+`inLimits`) and the `{ min, max }` ranges `roundsFromStats` reads.
 
 `draft.ts` is the editor's build: `picks` holds everything someone chose, kept whole, so a
 pick the episode or mode has no room for (a relay on Special Episode 1, an action on a
@@ -280,7 +276,7 @@ Run log, blank ones included; `keptRounds` is what a save keeps. Setters return 
 is what the editor draws from a draft (picker options, verdict and episode notes in words,
 where a click on the code display leads), and `list.ts` is the saved list's views: `sortList` over a
 `ListSort` (`{ key, reverse }`, one of `SORT_KEYS`, stored under `combi-name:list-sort` as the
-key with `:reverse` after it; the old `newest` and `oldest` still read), `filterList` over a
+key with `:reverse` after it; `newest` and `oldest` are also read), `filterList` over a
 `ListFilter` (goals, mode, episodes, cookies, rounds; `NO_FILTER` narrows nothing),
 `facetCount` and `filterOptions` for the filter panel, `averageMoney`, `roundCount`,
 `goalTargets` (the average for each goal) and `rowLoadout(code)` for a row's icons. `issues.ts` holds `Issue` and `CodeError` as described above. None of them touch the

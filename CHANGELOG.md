@@ -2,7 +2,7 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-12: Codes ignore spaces, archive replacements by episode, and picture tiles and pop-up pickers in the editor
+## 2026-12-12: Codes ignore spaces, archive replacements by episode, and picture tiles and pop-up pickers in the editor, and docs that state only the current design
 
 ### Improvements
 
@@ -23,11 +23,19 @@ What changed in this project and why, newest first.
   from the code to a role opens that role's picker with its pick focused.
 - Cookie, pet and treasure names in the pickers wrap under the picture instead of being cut
   off.
+- The design lives in `docs/design/site.md` and `docs/design/look.md`, rewritten to say what
+  the site does today. The shipped implementation plans and the superseded combi workbench
+  spec are gone, and `AGENTS.md` and the project skills state only current facts.
+  `tests/docs.test.ts` keeps `docs/` to those two documents and fails on any `docs/` path
+  that does not exist.
 
 ### Decisions
 
 - The pickers moved into a pop-up because the editor is now a standalone page rather than a
   panel beside the list.
+- The docs keep only current facts so a reader never has to work out which part of a spec
+  still holds; the history of how the site got here stays in this changelog. Older entries
+  here may name plan and spec files that no longer exist.
 
 ## 2026-12-10: Boxes as the most common count, archived codes, the editor takes the page, and a one-step file restore
 

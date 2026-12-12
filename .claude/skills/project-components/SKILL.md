@@ -7,7 +7,7 @@ description: Use when writing, editing or moving a component in src/components/ 
 
 Layouts are the `project-layouts` skill; routes are the `project-pages` skill.
 
-## The components today
+## The components
 
 | Component | Tier | Kind | What |
 |---|---|---|---|
@@ -41,8 +41,8 @@ Layouts are the `project-layouts` skill; routes are the `project-pages` skill.
 | `CombiList` | organism | `.svelte` | The saved list: New code, search (bindable `query`), the Filter and Sort buttons (`panel`, `onpanel`), how many show with a removable tag per pick of the bindable `filter`, the `sort` in words, then the rows and their New, Open, Copy and Share actions. Each row is a `Surface` `row` (`li.entry`) with the mode, episode and goals as `Tag`s; the row open in the editor is tinted `--pick`. Its actions are `Button`s. |
 | `CombiFilter` | organism | `.svelte` | The list's Filter and Sort tabs (`tab`, `ontab`): goal, mode, episode, cookie and rounds filters with a count on each choice, and the sort with its order named in the sort's own words. A `Panel` (`id="list-view"`) beside the list from 1100px; below, with `overlay`, an `Overlay` panel: a side panel from 700px, a sheet below. |
 | `CombiEditor` | organism | `.svelte` | The editor in a `Panel` (beside the list, or as the page's view): the code display, the verdict and five tabs (Main, Cookies, Treasures, Boosts, Run log), with Copy, Share, Save and Update. |
-| `EditorMainTab`, `EditorRolesTab`, `EditorBoostsTab`, `EditorTreasuresTab`, `EditorRunLogTab` | organism | `.svelte` | One editor tab each: run settings, cookie / relay / pet, boosts, treasures, and the run log (stats and note). Each takes `uid`, `draft`, `m`, `onchange`. |
-| `TreasureSlot` | organism | `.svelte` | One treasure slot's alternatives and levels, written in option order. |
+| `EditorMainTab`, `EditorRolesTab`, `EditorBoostsTab`, `EditorTreasuresTab`, `EditorRunLogTab` | organism | `.svelte` | One editor tab each: run settings, cookie / relay / pet, boosts, treasures, and the run log (rounds and note). Each takes `uid`, `draft`, `m`, `onchange`; `EditorRolesTab` also takes `role` and `onrole`, the role whose picker is open. |
+| `TreasureSlot` | organism | `.svelte` | One treasure slot's alternatives and levels, written in option order; its picker is an `EntryPicker` in an `Overlay` panel that stays open for several picks. |
 | `ShareBox` | organism | `.svelte` | Share, in place where it was pressed (under the editor's code, or in a saved row): the link with its note, the full code, Copy and Share to app. A `Surface` card. Never a pop-up. |
 | `StorageBox`, `BackupBox`, `RestoreBox`, `DeleteAllBox` | organism | `.svelte` | The bodies of Settings' data rows. `StorageBox` (`entries`, `m`, `store`, `refresh`) shows the counts and the storage in use; `BackupBox` (`entries`, `m`) downloads the JSON backup or shows it as text; `RestoreBox` (`store`, `entries`, `m`, `onrestored`) restores from the clipboard, a file, a link or pasted text after a preview; `DeleteAllBox` (`store`, `count`, `m`, `ondeleted`) asks in a danger `Overlay` dialog that starts on Cancel, then clears the list. |
 
@@ -263,9 +263,11 @@ const { variant = "primary", type = "button", ...attrs } = Astro.props
   All three are `Overlay` (`kind="panel"` is the side panel and the sheet, `kind="dialog"`
   the dialog); never build another. Each takes focus when it opens and hands it back when
   it shuts, shuts on Escape and on its backdrop, and stacks on `--z-sheet`. Content that
-  belongs to a row or to the page opens in place instead: the editor and the filter panel
-  dock beside the list as a `Panel` from 1100px, Settings rows open as a `SettingsRow`,
-  Share as `ShareBox`. Settings' Delete all is the one dialog.
+  belongs to a row or to the page opens in place instead: the editor takes the list's place
+  as a `Panel` with a back button, the filter panel docks beside the list as a `Panel` from
+  1100px, Settings rows open as a `SettingsRow`, Share as `ShareBox`. The editor's cookie,
+  relay, pet and treasure pickers open as an `Overlay` panel. Settings' Delete all is the
+  one dialog.
 - **Sets are written in table order.** A control that holds a set the codec encodes (goals,
   boosts, cookie powers, a treasure slot's alternatives) reports it filtered from its own
   options, never in click order — click order would give one build two codes. See the
@@ -315,7 +317,7 @@ values belong in custom properties defined once on `:root` and read with `var(--
 component that hardcodes a colour also hardcodes a theme.
 
 `src/styles/tokens.css` holds the Sugar Rush token set
-(`docs/superpowers/specs/2026-11-25-sugar-rush-look-design.md`):
+(`docs/design/look.md`):
 
 - colour, dark by default, light under `data-theme="light"` or, with no `data-theme`, the
   system's light preference: `--bg`, `--surface`, `--surface-2` (sunken), `--hover`,
@@ -334,8 +336,8 @@ component that hardcodes a colour also hardcodes a theme.
 - stacking: `--z-raised` (a part over its own box's content, such as a sticky tab strip),
   `--z-scrim`, `--z-sidebar`, `--z-topbar`, `--z-sheet`, `--z-toast`.
 
-Labels are sentence case: no `text-transform: uppercase` and no `letter-spacing` (the
-spec's Look; letter-spacing also pulls Thai combining marks off their base).
+Labels are sentence case: no `text-transform: uppercase` and no `letter-spacing` (`docs/design/look.md`;
+letter-spacing also pulls Thai combining marks off their base).
 `tests/styles/look.test.ts` fails on either in any component, layout, page or stylesheet.
 It also fails on a colour literal outside `tokens.css`, a numeric `z-index`, and a
 `border-radius` or `box-shadow` not built from tokens (`0`, `none` and a circle's `50%`
