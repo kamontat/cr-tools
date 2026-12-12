@@ -30,6 +30,11 @@ function splitHash(hash: string): { code: string; query: string } {
 	return at === -1 ? { code: body, query: "" } : { code: body.slice(0, at), query: body.slice(at + 1) }
 }
 
+/** A code as someone typed or pasted it, with every space gone (before, after and inside) and in uppercase. */
+export function cleanCode(text: string): string {
+	return text.replace(/\s+/g, "").toUpperCase()
+}
+
 /** The code a `location.hash` carries, canonicalised the way the reader does. */
 export function codeInHash(hash: string): string | null {
 	const code = splitHash(hash).code.trim().toUpperCase()

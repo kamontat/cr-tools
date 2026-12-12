@@ -235,6 +235,17 @@ test("Done applies a typed code; an unreadable one shows its issue and is not se
 	expect(ontypecode).toHaveBeenCalledTimes(1)
 })
 
+test("a typed code drops the spaces before, after and inside it", async () => {
+	const { ontypecode } = setup()
+	const input = await openTyping()
+	const code = codeOf(setEpisode(newDraft(), "episode3"))
+	await fireEvent.input(input, { target: { value: ` ${code.slice(0, 4)} ${code.slice(4).toLowerCase()}  ` } })
+	expect(input.value).toBe(code)
+	expect(input.getAttribute("aria-invalid")).not.toBe("true")
+	await fireEvent.keyDown(input, { key: "Enter" })
+	expect(ontypecode).toHaveBeenCalledWith(code)
+})
+
 test("Escape cancels typing and returns focus to the menu button", async () => {
 	const { ontypecode } = setup()
 	const input = await openTyping()
