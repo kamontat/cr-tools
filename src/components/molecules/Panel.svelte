@@ -3,7 +3,7 @@ import type { Snippet } from "svelte"
 
 import IconButton from "#components/atoms/IconButton.svelte"
 import ResizeEdge from "#components/atoms/ResizeEdge.svelte"
-import { clampWidth, defaultWidth, MIN_WIDTH, maxRatio, readWidth, writeWidth } from "#lib/panel-width"
+import { clampWidth, DEFAULT_WIDTH, MAX_RATIO, MIN_WIDTH, readWidth, writeWidth } from "#lib/panel-width"
 import { localStore } from "#lib/storage"
 
 interface Props {
@@ -37,11 +37,11 @@ let viewport = $state(window.innerWidth)
 let chosen = $state<number | null>(null)
 let dragging = $state(false)
 
-const width = $derived(clampWidth(chosen ?? readWidth(store, id) ?? defaultWidth(id), viewport, id))
+const width = $derived(clampWidth(chosen ?? readWidth(store, id) ?? DEFAULT_WIDTH, viewport))
 const titleId = $derived(`panel-${id}-title`)
 
 const resize = (next: number) => {
-	chosen = clampWidth(next, viewport, id)
+	chosen = clampWidth(next, viewport)
 }
 
 /** The section, whose right edge a drag measures from. */
@@ -106,7 +106,7 @@ const reset = () => {
 				label={resizeLabel}
 				value={width}
 				min={MIN_WIDTH}
-				max={Math.round(viewport * maxRatio(id))}
+				max={Math.round(viewport * MAX_RATIO)}
 				onresize={resize}
 				oncommit={() => writeWidth(store, id, width)}
 				onreset={reset}
@@ -124,7 +124,7 @@ const reset = () => {
 	display: flex;
 	flex: none;
 	flex-direction: column;
-	width: min(var(--panel-width, 640px), 100%);
+	width: min(var(--panel-width, 460px), 100%);
 	height: 100%;
 	background: var(--surface);
 	color: var(--text);
@@ -132,7 +132,7 @@ const reset = () => {
 	outline: none;
 }
 
-/* Below the dock breakpoint the editor is the page, as wide as it. */
+/* The page's own view (the combi editor) is as wide as the page, at every width. */
 .panel[data-layout="view"] {
 	width: 100%;
 	border-left: 0;

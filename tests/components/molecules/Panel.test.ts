@@ -152,11 +152,6 @@ test("a stored width wider than the page allows opens clamped", () => {
 	expect(panelWidth()).toBe("600px")
 })
 
-test("the editor opens at 640px", () => {
-	open({ id: "editor" })
-	expect(panelWidth()).toBe("640px")
-})
-
 test("a throwing storage still opens at the default width", () => {
 	Object.defineProperty(window, "localStorage", {
 		configurable: true,
@@ -164,11 +159,8 @@ test("a throwing storage still opens at the default width", () => {
 			throw new Error("denied")
 		},
 	})
-	const { unmount } = open()
+	open()
 	expect(panelWidth()).toBe("460px")
-	unmount()
-	open({ id: "editor" })
-	expect(panelWidth()).toBe("640px")
 })
 
 test("a storage whose calls throw still opens at the default width and resizes", async () => {
@@ -184,12 +176,12 @@ test("a storage whose calls throw still opens at the default width and resizes",
 	expect(panelWidth()).toBe("476px")
 })
 
-test("the editor's separator resizes and remembers the width", async () => {
-	open({ id: "editor" })
+test("the separator resizes and remembers the width under the panel's id", async () => {
+	open({ id: "notes" })
 	const separator = screen.getByRole("separator")
 	await fireEvent.keyDown(separator, { key: "ArrowLeft" })
-	expect(separator.getAttribute("aria-valuenow")).toBe("656")
-	expect(window.localStorage.getItem("frame:panel-width:editor")).toBe("656")
+	expect(separator.getAttribute("aria-valuenow")).toBe("476")
+	expect(window.localStorage.getItem("frame:panel-width:notes")).toBe("476")
 })
 
 test("actions sit in the header, before the close button", () => {

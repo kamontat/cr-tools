@@ -12,9 +12,6 @@ export const MIN_WIDTH = 360
 /** The width a panel opens at before it has been resized. */
 export const DEFAULT_WIDTH = 460
 
-/** The editor holds more, so it opens wider. */
-export const EDITOR_DEFAULT_WIDTH = 640
-
 /** How far one arrow key press moves the edge. */
 export const STEP = 16
 
@@ -22,18 +19,12 @@ type WidthStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
 const keyFor = (id: string) => `frame:panel-width:${id}`
 
-/** The share of the page a panel may take: 70% for the editor, 60% for the others. */
-export function maxRatio(id: string): number {
-	return id === "editor" ? 0.7 : 0.6
-}
-
-export function defaultWidth(id: string): number {
-	return id === "editor" ? EDITOR_DEFAULT_WIDTH : DEFAULT_WIDTH
-}
+/** The share of the page a panel may take. */
+export const MAX_RATIO = 0.6
 
 /** A whole pixel width no narrower than the floor and no wider than the panel's share of the page. */
-export function clampWidth(width: number, viewport: number, id: string): number {
-	return Math.round(Math.max(MIN_WIDTH, Math.min(width, viewport * maxRatio(id))))
+export function clampWidth(width: number, viewport: number): number {
+	return Math.round(Math.max(MIN_WIDTH, Math.min(width, viewport * MAX_RATIO)))
 }
 
 export function readWidth(storage: WidthStorage | null, id: string): number | null {
@@ -59,5 +50,5 @@ export function writeWidth(storage: WidthStorage | null, id: string, width: numb
 
 /** The width a panel opens at: its remembered width, or the default, fitted to the page. */
 export function initialWidth(storage: WidthStorage | null, id: string, viewport: number): number {
-	return clampWidth(readWidth(storage, id) ?? defaultWidth(id), viewport, id)
+	return clampWidth(readWidth(storage, id) ?? DEFAULT_WIDTH, viewport)
 }
