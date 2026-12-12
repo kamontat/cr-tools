@@ -61,3 +61,20 @@ test("a picked chip starts with a check mark, which is not part of its name", ()
 	expect(beta.querySelector(".check")?.getAttribute("aria-hidden")).toBe("true")
 	expect(screen.getByRole("button", { name: "Alpha" }).querySelector(".check")).toBeNull()
 })
+
+test("tiles lay each option out as a cell, the icon on top and the label under it", () => {
+	const { container } = render(Chips, {
+		props: { label: "Pick", options, value: ["a"], tiles: true, onchange: vi.fn() },
+	})
+	expect(container.querySelector(".chips")?.classList.contains("tiles")).toBe(true)
+	const alpha = screen.getByRole("button", { name: "Alpha" })
+	const img = alpha.querySelector("img")
+	expect(img?.getAttribute("width")).toBe("40")
+	expect(img?.nextElementSibling?.classList.contains("name")).toBe(true)
+	expect(alpha.querySelector(".check")).toBeNull()
+})
+
+test("without tiles the chips stay pills", () => {
+	const { container } = render(Chips, { props: { label: "Pick", options, value: [], onchange: vi.fn() } })
+	expect(container.querySelector(".chips")?.classList.contains("tiles")).toBe(false)
+})

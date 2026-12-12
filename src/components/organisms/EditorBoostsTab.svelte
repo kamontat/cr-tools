@@ -53,6 +53,7 @@ function changed<T extends string>(before: readonly T[], after: readonly string[
 	<Chips
 		label={m.combi.describe.fields.boosts}
 		options={boosts}
+		tiles
 		value={combi.boosts}
 		multiple
 		onchange={(next) => {
@@ -81,6 +82,7 @@ function changed<T extends string>(before: readonly T[], after: readonly string[
 	<Chips
 		label={m.combi.describe.fields.cookiePower}
 		options={powers}
+		tiles
 		value={combi.cookiePowers}
 		multiple
 		onchange={(next) => {
