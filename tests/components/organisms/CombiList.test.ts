@@ -314,6 +314,25 @@ test("Archive asks what replaced the code, offering the other codes in use, and 
 	expect(onarchive).toHaveBeenLastCalledWith(entries[1], scoreCode)
 })
 
+test("Archive offers the replacements in episode order, newest first within an episode", async () => {
+	const ep1Old = full({ cookie: "01" }, { episode: "episode1" })
+	const ep1New = full({ cookie: "06" }, { episode: "episode1" })
+	const ep3 = full({ cookie: "01" }, { episode: "episode3" })
+	const list: SavedCode[] = [
+		{ code: ep3, description: "", savedAt: 5 },
+		{ code: scoreCode, description: "", savedAt: 4 },
+		{ code: ep1Old, description: "", savedAt: 2 },
+		{ code: ep1New, description: "", savedAt: 3 },
+		{ code: moneyCode, description: "", savedAt: 1 },
+	]
+	setup(list)
+	await expand(moneyCode)
+	const row = rowOf(moneyCode)
+	await fireEvent.click(within(row).getByRole("button", { name: t.archiveCode(combiSectionOf(moneyCode)) }))
+	const pick = within(row).getByRole("combobox", { name: t.replacedBy }) as HTMLSelectElement
+	expect([...pick.options].map((option) => option.value)).toEqual(["", scoreCode, ep1New, ep1Old, ep3])
+})
+
 test("an open archived row says when it was archived, opens what replaced it, and Restore brings it back", async () => {
 	const { onopen, onrestore } = setup(withArchived, null, { filter: { ...NO_FILTER, status: "all" } })
 	const game = combiSectionOf(autoCode)
