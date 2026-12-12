@@ -20,7 +20,7 @@ import { canJump, jumpTab, ROLES, type Role } from "#lib/combi/editor"
 import { combiSectionOf } from "#lib/combi/full-code"
 import { hintsFor } from "#lib/combi/hints"
 import { CodeError, issue, issueText } from "#lib/combi/issues"
-import { rememberTab, storedTab, TAB_NAMES, type TabName } from "#lib/combi/state"
+import { cleanCode, rememberTab, storedTab, TAB_NAMES, type TabName } from "#lib/combi/state"
 import { messagesFor } from "#lib/i18n/messages"
 import { currentLang, type Lang, onLangChange } from "#lib/lang"
 import { localStore } from "#lib/storage"
@@ -198,13 +198,15 @@ async function startTyping() {
 
 function typeInputChanged(event: Event & { currentTarget: HTMLInputElement }) {
 	const input = event.currentTarget
-	const upper = input.value.toUpperCase()
-	if (input.value !== upper) {
+	const clean = cleanCode(input.value)
+	if (input.value !== clean) {
 		const at = input.selectionStart
-		input.value = upper
-		if (at !== null) input.setSelectionRange(at, at)
+		// The caret stays after the same character, less the spaces dropped before it.
+		const caret = at === null ? null : cleanCode(input.value.slice(0, at)).length
+		input.value = clean
+		if (caret !== null) input.setSelectionRange(caret, caret)
 	}
-	typed = upper.trim()
+	typed = clean
 }
 
 /** Closes the typing row and puts focus back on ⋯, which opened it. */

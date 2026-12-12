@@ -240,6 +240,14 @@ test("pasting a code anywhere opens it", async () => {
 	expect(notice()).toBe(en.combi.notices.pasted)
 })
 
+test("a pasted code with spaces inside it still opens", async () => {
+	render(CombiApp)
+	const section = combiSectionOf(linkCode)
+	paste(` ${section.slice(0, 3)} ${section.slice(3)} `)
+	await waitFor(() => expect(editor()).not.toBeNull())
+	expect(location.hash).toBe(`#${linkCode}`)
+})
+
 test("an unreadable paste, or one into a text box, is ignored", async () => {
 	render(CombiApp)
 	paste("hello there")
