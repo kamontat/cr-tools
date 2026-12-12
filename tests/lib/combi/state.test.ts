@@ -1,17 +1,14 @@
 import { expect, test } from "vitest"
 
+import * as state from "#lib/combi/state"
 import {
 	cleanCode,
 	codeInHash,
 	hashFor,
 	noteInHash,
-	rememberCode,
 	rememberTab,
 	roundsInHash,
-	STORAGE_KEY,
 	shareHashFor,
-	startingCode,
-	storedCode,
 	storedTab,
 } from "#lib/combi/state"
 
@@ -57,32 +54,11 @@ test("a lowercase code in the hash reads as the canonical uppercase one", () => 
 	expect(codeInHash("#1c00-ms0a000000")).toBe("1C00-MS0A000000")
 })
 
-test("the remembered code survives a round trip through storage", () => {
-	const held = storage(null)
-
-	rememberCode(held, "1-MS0A000000")
-
-	expect(storedCode(held)).toBe("1-MS0A000000")
-	expect(held.written).toEqual(["1-MS0A000000"])
-})
-
-test("a browser that refuses storage still yields a code, and swallows the write", () => {
-	expect(storedCode(REFUSING)).toBeNull()
-	expect(() => {
-		rememberCode(REFUSING, "1-MS0A000000")
-	}).not.toThrow()
-})
-
-test("a link beats the last visit, which beats nothing at all", () => {
-	const held = storage("1-MM0A000000")
-
-	expect(startingCode("#1-JX035RV000", held)).toBe("1-JX035RV000")
-	expect(startingCode("", held)).toBe("1-MM0A000000")
-	expect(startingCode("", storage(null))).toBeNull()
-})
-
-test("the storage key names the page, so another tool cannot collide with it", () => {
-	expect(STORAGE_KEY).toBe("combi-name:code")
+test("the page keeps no code of its own in storage: the address bar and the saved list hold it", () => {
+	expect(Object.keys(state)).not.toContain("STORAGE_KEY")
+	expect(Object.keys(state)).not.toContain("storedCode")
+	expect(Object.keys(state)).not.toContain("rememberCode")
+	expect(Object.keys(state)).not.toContain("startingCode")
 })
 
 test("a shared link carries its note after the code, and the code reads without it", () => {
