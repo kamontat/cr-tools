@@ -2,10 +2,13 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-12: Codes ignore spaces
+## 2026-12-12: Codes ignore spaces, and archive replacements by episode
 
 ### Improvements
 
+- Archive's Replaced by pick lists the other codes in use by episode, in the episode filter's
+  order, newest saved first within each episode, so a code's likely replacement sits beside
+  it instead of wherever it was saved.
 - A code typed in the editor's Type a code box drops every space, before, after and inside
   it, as it is typed, and the caret stays after the same character.
 - Pasting a code on the combi page drops every space too, so `1-MS 030 00000` opens; before,
