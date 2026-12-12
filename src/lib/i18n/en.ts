@@ -358,6 +358,7 @@ export const en = {
 			share: "Share",
 			saveAsNew: "Save as new",
 			delete: "Delete",
+			confirmDelete: "Delete for good",
 			code: "Code",
 			typeHint: "Type or paste a code.",
 			typeCount: (n: number, total: number) => `${n} of ${total} characters.`,

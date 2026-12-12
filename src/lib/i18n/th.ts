@@ -342,6 +342,7 @@ export const th: Messages = {
 			share: "แชร์",
 			saveAsNew: "บันทึกเป็นโค้ดใหม่",
 			delete: "ลบ",
+			confirmDelete: "ยืนยันการลบ",
 			code: "โค้ด",
 			typeHint: "พิมพ์หรือวางโค้ด",
 			typeCount: (n: number, total: number) => `${n} จาก ${total} ตัวอักษร`,

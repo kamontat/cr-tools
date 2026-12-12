@@ -197,7 +197,25 @@ test("the menu offers Save as new and Delete only while editing", async () => {
 	await rerender({ draft: setEpisode(draft, "episode3") })
 	expect(screen.getByRole("menuitem", { name: en.combi.editor.saveAsNew })).toBeTruthy()
 	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.delete }))
+	expect(ondelete).not.toHaveBeenCalled()
+	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.confirmDelete }))
 	expect(ondelete).toHaveBeenCalled()
+})
+
+test("the menu's Delete asks first, and closing the menu takes the question back", async () => {
+	const draft = { ...newDraft(), from: codeOf(newDraft()) }
+	const saved: SavedCode = { code: codeOf(draft), description: "", savedAt: 0 }
+	const { ondelete } = setup(draft, saved)
+	const more = screen.getByRole("button", { name: en.combi.editor.more })
+	await fireEvent.click(more)
+	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.delete }))
+	expect(ondelete).not.toHaveBeenCalled()
+	expect(screen.getByRole("menuitem", { name: en.combi.editor.confirmDelete })).toBeTruthy()
+	await fireEvent.click(more)
+	await fireEvent.click(more)
+	expect(screen.getByRole("menuitem", { name: en.combi.editor.delete })).toBeTruthy()
+	expect(screen.queryByRole("menuitem", { name: en.combi.editor.confirmDelete })).toBeNull()
+	expect(ondelete).not.toHaveBeenCalled()
 })
 
 const openTyping = async () => {

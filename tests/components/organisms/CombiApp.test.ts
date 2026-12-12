@@ -272,6 +272,7 @@ test("Update rewrites the open entry, and Delete removes it and closes the edito
 
 	await fireEvent.click(button(en.combi.editor.more))
 	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.delete }))
+	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.confirmDelete }))
 	expect(stored().map((entry) => entry.code)).toEqual([moneyCode])
 	expect(editor()).toBeNull()
 	expect(notice()).toBe(en.combi.notices.deleted(combiSectionOf(scoreCode)))
@@ -440,6 +441,7 @@ test("Delete puts focus on New code, not nowhere", async () => {
 	await openEntry(scoreCode)
 	await fireEvent.click(button(en.combi.editor.more))
 	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.delete }))
+	await fireEvent.click(screen.getByRole("menuitem", { name: en.combi.editor.confirmDelete }))
 	await waitFor(() => expect(document.activeElement).toBe(button(en.combi.list.newCode)))
 })
 
