@@ -24,7 +24,7 @@ import {
 	unarchiveSaved,
 	updateSaved,
 } from "#lib/combi/saved"
-import { codeInHash, hashFor, noteInHash, roundsInHash, shareHashFor, type TabName } from "#lib/combi/state"
+import { cleanCode, codeInHash, hashFor, noteInHash, roundsInHash, shareHashFor, type TabName } from "#lib/combi/state"
 import { DOCK_MIN_WIDTH } from "#lib/frame"
 import { messagesFor } from "#lib/i18n/messages"
 import { currentLang, type Lang, onLangChange } from "#lib/lang"
@@ -330,8 +330,10 @@ const pasteIsElsewhere = () => {
 
 const onpaste = (event: ClipboardEvent) => {
 	if (pasteIsElsewhere()) return
-	const text = event.clipboardData?.getData("text")?.trim().toUpperCase()
-	if (text === undefined || text === "") return
+	const raw = event.clipboardData?.getData("text")
+	if (raw === undefined) return
+	const text = cleanCode(raw)
+	if (text === "") return
 	let read: ReturnType<typeof draftFromCode>
 	try {
 		read = draftFromCode(text)

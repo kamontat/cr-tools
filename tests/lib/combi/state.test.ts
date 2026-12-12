@@ -1,6 +1,7 @@
 import { expect, test } from "vitest"
 
 import {
+	cleanCode,
 	codeInHash,
 	hashFor,
 	noteInHash,
@@ -45,6 +46,11 @@ test("an empty or bare hash is no code at all", () => {
 	expect(codeInHash("")).toBeNull()
 	expect(codeInHash("#")).toBeNull()
 	expect(codeInHash("#   ")).toBeNull()
+})
+
+test("a typed or pasted code loses every space and reads in uppercase", () => {
+	expect(cleanCode("  1c00 - ms0a 000000\t")).toBe("1C00-MS0A000000")
+	expect(cleanCode(" \n ")).toBe("")
 })
 
 test("a lowercase code in the hash reads as the canonical uppercase one", () => {
