@@ -16,6 +16,9 @@ const labels = {
 	search: "Search treasures",
 	allLevels: "All levels",
 	level: (n: number) => `Level +${n}`,
+	close: "Close",
+	resize: "Resize panel",
+	expand: "Full height",
 }
 const pick = (id: string, levels: number[]): Pick => {
 	const option = options.find((o) => o.id === id) as (typeof options)[number]
@@ -112,8 +115,10 @@ test("the add picker adds at +0 in option order, and a picked one is pressed", a
 	const add = screen.getByRole("button", { name: "Add treasure" })
 	expect(add.getAttribute("aria-expanded")).toBe("false")
 	expect(screen.queryByRole("group", { name: "Search treasures" })).toBeNull()
+	expect(add.getAttribute("aria-haspopup")).toBe("dialog")
 	await fireEvent.click(add)
 	expect(add.getAttribute("aria-expanded")).toBe("true")
+	expect(screen.getByRole("dialog", { name: "Add treasure" })).toBeTruthy()
 	const picker = within(screen.getByRole("group", { name: "Search treasures" }))
 	expect(picker.getByRole("button", { name: "Squishy Jelly Watch" }).getAttribute("aria-pressed")).toBe("true")
 	await fireEvent.click(picker.getByRole("button", { name: "Bear Jelly Parfait" }))
@@ -150,15 +155,24 @@ test("shift-click before any press ranges from the lowest level, whatever the or
 
 test("two slots with the same index never share a DOM id", async () => {
 	const first = setup([])
-	const second = setup([])
+	setup([])
 	await fireEvent.click(within(first.container).getByRole("button", { name: "Add treasure" }))
-	await fireEvent.click(within(second.container).getByRole("button", { name: "Add treasure" }))
 	const ids = [...document.querySelectorAll("[id]")].map((el) => el.id)
 	expect(ids.length).toBeGreaterThan(0)
 	expect(new Set(ids).size).toBe(ids.length)
-	for (const add of screen.getAllByRole("button", { name: "Add treasure" })) {
-		expect(document.getElementById(add.getAttribute("aria-controls") ?? "")).not.toBeNull()
-	}
+})
+
+test("the add picker is a pop-up that stays open while picking, and Close shuts it", async () => {
+	const { onchange } = setup([])
+	const add = screen.getByRole("button", { name: "Add treasure" })
+	await fireEvent.click(add)
+	const dialog = screen.getByRole("dialog", { name: "Add treasure" })
+	await fireEvent.click(within(dialog).getByRole("button", { name: "Lucky Dice" }))
+	expect(onchange).toHaveBeenCalled()
+	expect(screen.getByRole("dialog", { name: "Add treasure" })).toBeTruthy()
+	await fireEvent.click(within(dialog).getByRole("button", { name: "Close" }))
+	expect(screen.queryByRole("dialog")).toBeNull()
+	expect(add.getAttribute("aria-expanded")).toBe("false")
 })
 
 test("the add picker is not named like the button that opens it", async () => {

@@ -2,7 +2,7 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-12: Codes ignore spaces, and archive replacements by episode
+## 2026-12-12: Codes ignore spaces, archive replacements by episode, and picture tiles and pop-up pickers in the editor
 
 ### Improvements
 
@@ -13,6 +13,21 @@ What changed in this project and why, newest first.
   it, as it is typed, and the caret stays after the same character.
 - Pasting a code on the combi page drops every space too, so `1-MS 030 00000` opens; before,
   only the spaces at the ends went and a space inside made the paste no code.
+- In the editor, boosts, cookie powers and the cookie, relay and pet roles are tiles like the
+  episode picker: the picture on top, the label centred and wrapped under it. A role's tile
+  shows the picture of the cookie or pet it holds. The random boost, with no pictures, stays
+  as pills.
+- The cookie, relay, pet and treasure pickers open in a pop-up, a side panel from 700px and a
+  sheet below it, instead of inside the page. A role's pick closes it and its Clear button
+  sits in the pop-up's header; the treasure picker stays open for several picks. Jumping
+  from the code to a role opens that role's picker with its pick focused.
+- Cookie, pet and treasure names in the pickers wrap under the picture instead of being cut
+  off.
+
+### Decisions
+
+- The pickers moved into a pop-up because the editor is now a standalone page rather than a
+  panel beside the list.
 
 ## 2026-12-10: Boxes as the most common count, archived codes, the editor takes the page, and a one-step file restore
 

@@ -3,6 +3,7 @@ import type { EntryKind } from "#lib/combi/catalog"
 
 import EntryIcon from "#components/atoms/EntryIcon.svelte"
 import EntryPicker from "#components/molecules/EntryPicker.svelte"
+import Overlay from "#components/molecules/Overlay.svelte"
 import { levelRange, MAX_LEVEL } from "#lib/combi/loadout"
 
 type Option = { id: string; name: string; src: string | null; kind?: EntryKind }
@@ -26,6 +27,10 @@ interface Props {
 		noMatch?: string
 		allLevels: string
 		level: (n: number) => string
+		/** The pop-up's close button, resize edge and sheet handle. */
+		close: string
+		resize: string
+		expand: string
 		/** Each kind's word, written under a treasure's name. */
 		kinds?: Readonly<Record<EntryKind, string>>
 	}
@@ -137,26 +142,27 @@ function toggle(id: string) {
 			</div>
 		</div>
 	{/each}
-	<button
-		type="button"
-		class="add"
-		aria-expanded={adding}
-		aria-controls="{uid}-picker"
-		onclick={() => (adding = !adding)}>
+	<button type="button" class="add" aria-haspopup="dialog" aria-expanded={adding} onclick={() => (adding = true)}>
 		{labels.add}
 	</button>
-	{#if adding}
-		<div class="picker" id="{uid}-picker">
-			<EntryPicker
-				label={labels.search}
-				searchLabel={labels.search}
-				noMatchLabel={labels.noMatch}
-				{options}
-				value={null}
-				pressed={(id) => picked.has(id)}
-				onpick={toggle} />
-		</div>
-	{/if}
+	<Overlay
+		id="treasure-picker"
+		title={labels.add}
+		open={adding}
+		onclose={() => (adding = false)}
+		closeLabel={labels.close}
+		resizeLabel={labels.resize}
+		expandLabel={labels.expand}
+		focus='input[type="search"]'>
+		<EntryPicker
+			label={labels.search}
+			searchLabel={labels.search}
+			noMatchLabel={labels.noMatch}
+			{options}
+			value={null}
+			pressed={(id) => picked.has(id)}
+			onpick={toggle} />
+	</Overlay>
 </div>
 
 <style>

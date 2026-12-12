@@ -35,6 +35,9 @@ const labels = $derived({
 	allLevels: m.combi.editor.allLevels,
 	level: m.combi.editor.level,
 	kinds: m.combi.list.kinds,
+	close: m.frame.close,
+	resize: m.frame.resize,
+	expand: m.frame.expand,
 })
 </script>
 

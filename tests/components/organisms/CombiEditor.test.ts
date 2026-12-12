@@ -106,7 +106,7 @@ test("the selected tab is remembered", async () => {
 })
 
 const roleChip = (field: string) => screen.getByRole("button", { name: new RegExp(`^${field}:`) })
-const pickerOf = (field: string) => screen.getAllByRole("group", { name: field }).at(-1) as HTMLElement
+const pickerOf = (field: string) => screen.getByRole("dialog", { name: field })
 
 test("choosing a relay on an auto run shows the semi-auto verdict", async () => {
 	const { container } = setup(setMode(newDraft(), "auto"))
@@ -120,11 +120,10 @@ test("choosing a relay on an auto run shows the semi-auto verdict", async () => 
 	expect(screen.getByRole("button", { name: en.combi.modes.semiauto })).toBeTruthy()
 })
 
-test("the Cookies tab shows one picker at a time, chosen by role", async () => {
+test("the Cookies tab opens one role's picker at a time, in a pop-up", async () => {
 	setup()
 	await fireEvent.click(tab(en.combi.editor.tabs.cookies))
-	expect(screen.getAllByRole("searchbox")).toHaveLength(1)
-	expect(roleChip(en.combi.describe.fields.cookie).getAttribute("aria-pressed")).toBe("true")
+	expect(screen.queryByRole("searchbox")).toBeNull()
 	await fireEvent.click(roleChip(en.combi.describe.fields.pet))
 	expect(screen.getAllByRole("searchbox")).toHaveLength(1)
 	expect(
@@ -133,31 +132,32 @@ test("the Cookies tab shows one picker at a time, chosen by role", async () => {
 	expect(screen.queryByRole("button", { name: en.combi.editor.anyCookie })).toBeNull()
 })
 
-test("a role chip names its pick, and Clear sets the role to none", async () => {
+test("a role tile names its pick, and Clear sets the role to none", async () => {
 	const { current } = setup()
 	await fireEvent.click(tab(en.combi.editor.tabs.cookies))
+	await fireEvent.click(roleChip(en.combi.describe.fields.cookie))
 	expect(screen.queryByRole("button", { name: en.combi.editor.clear })).toBeNull()
 	await fireEvent.click(screen.getByRole("button", { name: en.combi.editor.anyCookie }))
 	expect(current().picks.loadout.cookie).not.toBeNull()
 	expect(roleChip(en.combi.describe.fields.cookie).textContent).toContain(en.combi.editor.anyCookie)
+	await fireEvent.click(roleChip(en.combi.describe.fields.cookie))
 	await fireEvent.click(screen.getByRole("button", { name: en.combi.editor.clear }))
 	expect(current().picks.loadout.cookie).toBeNull()
 	expect(roleChip(en.combi.describe.fields.cookie).textContent).toContain(en.combi.describe.none)
 })
 
-test("on an episode with no relay, the Relay chip is off and the note names the episode", async () => {
+test("on an episode with no relay, the Relay tile is off and the note names the episode", async () => {
 	setup(setEpisode(newDraft(), "special1"))
 	await fireEvent.click(tab(en.combi.editor.tabs.cookies))
 	expect((roleChip(en.combi.describe.fields.relay) as HTMLButtonElement).disabled).toBe(true)
 	expect(screen.getByText(en.combi.editor.noRelay(EPISODE_LABELS.special1))).toBeTruthy()
 })
 
-test("jumping to the pet selects Pet on the Cookies tab", async () => {
+test("jumping to the pet opens the pet's picker on the Cookies tab, its pick focused", async () => {
 	const pet = optionsFor("pets")[0]?.[0] as string
 	setup(setRole(newDraft(), "pet", pet))
 	await fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${en.combi.describe.fields.pet}`) }))
 	expect(tab(en.combi.editor.tabs.cookies).getAttribute("aria-selected")).toBe("true")
-	expect(roleChip(en.combi.describe.fields.pet).getAttribute("aria-pressed")).toBe("true")
 	await vi.waitFor(() => expect(document.activeElement?.getAttribute("aria-pressed")).toBe("true"))
 	expect(pickerOf(en.combi.describe.fields.pet).contains(document.activeElement)).toBe(true)
 })
