@@ -152,8 +152,12 @@ let arming = $state<string | null>(null)
 let archiving = $state<string | null>(null)
 let replacement = $state("")
 
-/** What can replace an entry: every other code in use, in the list's order. */
-const replacementsFor = (code: string) => entries.filter((entry) => entry.code !== code && !isArchived(entry))
+/** What can replace an entry: every other code in use, by episode, newest first in each. */
+const replacementsFor = (code: string) =>
+	sortList(
+		entries.filter((entry) => entry.code !== code && !isArchived(entry)),
+		{ key: "episode", reverse: false },
+	)
 
 const startArchive = (entry: SavedCode) => {
 	if (archiving === entry.code) {
