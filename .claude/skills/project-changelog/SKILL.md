@@ -118,14 +118,6 @@ Match the voice of the existing file:
 Edit in place. Keep the date unless the user asks to change it. If you move an item between
 sections, keep the section order and drop any section that becomes empty.
 
-### Reformatting an old-style entry
-
-Older entries may use `### Added`, `### Changed`, `### Phase ...` or other headings. When
-converting one, re-sort every bullet using the table above rather than mapping headings
-one-to-one: "Changed" usually divides between Improvements and Bug fixes, "Added" is usually
-Features, and any of them may also need a BREAKING CHANGES bullet. Keep every fact and every reason -- reformatting must not lose history.
-Keep `### Decisions` as it is.
-
 ## Don'ts
 
 - Don't rewrite the file's intro paragraph or reorder existing entries.

@@ -1,4 +1,4 @@
-/* Design tokens: the Sugar Rush look (docs/superpowers/specs/2026-11-25-sugar-rush-look-design.md).
+/* Design tokens: the Sugar Rush look (docs/design/look.md).
    Dark is the default; light follows the system preference or an explicit data-theme="light".
    Only colours change with the theme; type, shape and spacing are the same in both. */
 :root {

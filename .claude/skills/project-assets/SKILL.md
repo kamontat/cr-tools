@@ -39,19 +39,17 @@ Two commands own this directory, and both read [cookierunhub.com](https://www.co
 
 An id is the entry's number on cookierunhub.com — the one in its page URL, `/en/encyclopedia/treasures/50` — written in fixed-width uppercase base 36: 2 characters for a cookie or pet, 3 for a treasure. `wireId` and `hubIdOf` in `asset-ids.ts` convert both ways. Nothing in this repository assigns an id, so there is no allocator, no "next free id", and no rule against reuse to defend: the site owns the numbering.
 
-A **blessed** treasure is the exception the site forces. It has no row, number or page of its own — it is a `has_blessed` flag (and an optional `blessed_english_name`) on its unblessed form, which is an evolved treasure for 265 of them and a base for 11. Since a loadout can ask for either form, `entriesFrom` writes the blessed one as its own entry: its id is the unblessed form's number plus `BLESSED_OFFSET` (23,328, half the 3-character space), so `01E` and `I1E` are one treasure's two forms; its `url` is the unblessed page with `#blessed`; its name falls back to `Blessed <name>` where the site gives none; it shares the unblessed form's picture. An unblessed treasure's number therefore has to stay under 23,328 and a cookie's or pet's under 1,296 — `entriesFrom` reports anything past that rather than truncating it. The highest today is 928.
+A **blessed** treasure is the exception the site forces. It has no row, number or page of its own — it is a `has_blessed` flag (and an optional `blessed_english_name`) on its unblessed form, which is an evolved treasure for most of them and a base for a few. Since a loadout can ask for either form, `entriesFrom` writes the blessed one as its own entry: its id is the unblessed form's number plus `BLESSED_OFFSET` (23,328, half the 3-character space), so `01E` and `I1E` are one treasure's two forms; its `url` is the unblessed page with `#blessed`; its name falls back to `Blessed <name>` where the site gives none; it shares the unblessed form's picture. An unblessed treasure's number therefore has to stay under 23,328 and a cookie's or pet's under 1,296 — `entriesFrom` reports anything past that rather than truncating it.
 
-`verifyStructure` checks every id against the url it sits beside: decode the id, rebuild `pageUrl`, compare. An id that disagrees with its own url is one that moved — a published code that now names something else — and that is the guard the old append-only machinery used to be. It also checks that only type `B` sits in the upper half.
+`verifyStructure` checks every id against the url it sits beside: decode the id, rebuild `pageUrl`, compare. An id that disagrees with its own url is one that moved — a published code that names something else. It also checks that only type `B` sits in the upper half.
 
-**The ids moved once, wholesale.** Until the switch to cookierunhub.com they were cookierundb.com slugs numbered append-only from zero; the owner chose a clean break over a translation table, so every loadout code written before it names different entries now. `LOADOUT_VERSION` stayed `1`.
-
-An entry the site stops listing is not deleted — `fetch-assets` keeps the previous entry with `"retired": true`, icon included, since its id may sit in a published code. `src/lib/combi/catalog.ts` and `describe.ts` still resolve a retired entry and the page names it with a `(no longer listed)` suffix. If the site lists it again it comes back under the same id, reported as `restored`. A retired evolved or blessed form is exempt from the chain's point-back check, since its base no longer names it.
+An entry the site stops listing is not deleted — `fetch-assets` keeps the previous entry with `"retired": true`, icon included, since its id may sit in a published code. `src/lib/combi/catalog.ts` and `describe.ts` resolve a retired entry and the page names it with a `(no longer listed)` suffix. If the site lists it again it comes back under the same id, reported as `restored`. A retired evolved or blessed form is exempt from the chain's point-back check, since its base no longer names it.
 
 ## Treasure chains and families
 
-`type` is `N` (base), `E` (evolved) or `B` (blessed). A base lists `targets` as `[evolved, blessed]`, either half `null` when that form does not exist — 362 of the 638 bases are `[null, null]`. An evolved or blessed treasure names its base as `source`; for a blessed form of an evolved treasure that is the evolved one's base, not the evolved one itself. Both directions come straight from the API (`evolved_from_id`, `has_blessed`), and `entriesFrom` reports a base with two evolved or two blessed forms, or an evolved treasure whose base is not listed, rather than writing a half-linked chain. `verifyStructure` checks the two directions agree.
+`type` is `N` (base), `E` (evolved) or `B` (blessed). A base lists `targets` as `[evolved, blessed]`, either half `null` when that form does not exist — more than half the bases are `[null, null]`. An evolved or blessed treasure names its base as `source`; for a blessed form of an evolved treasure that is the evolved one's base, not the evolved one itself. Both directions come straight from the API (`evolved_from_id`, `has_blessed`), and `entriesFrom` reports a base with two evolved or two blessed forms, or an evolved treasure whose base is not listed, rather than writing a half-linked chain. `verifyStructure` checks the two directions agree.
 
-`family` is the site's own `category`: one of `cookie`, `gacha`, `limited`, `pet` or `squirrel` (`TREASURE_FAMILIES`). It is a closed set on purpose — `entriesFrom` stops the sync on a category nobody has decided about, and `verifyStructure` rejects a committed entry without a known one. The site's categories are coarser than the old ones: XP-Elixirs, which a run cannot equip, sit in `limited` beside 200-odd treasures it can, so `HIDDEN_TREASURE_FAMILIES` in `catalog.ts` is empty and the picker offers everything. It stays a list so hiding a family again is one edit.
+`family` is the site's own `category`: one of `cookie`, `gacha`, `limited`, `pet` or `squirrel` (`TREASURE_FAMILIES`). It is a closed set on purpose — `entriesFrom` stops the sync on a category nobody has decided about, and `verifyStructure` rejects a committed entry without a known one. The site's categories are coarse: XP-Elixirs, which a run cannot equip, sit in `limited` beside 200-odd treasures it can, so `HIDDEN_TREASURE_FAMILIES` in `catalog.ts` is empty and the picker offers everything. It is a list, so hiding a family is one edit.
 
 ## Icons
 
@@ -72,7 +70,7 @@ Each icon is saved under its section by the site's own file name — the site se
 }
 ```
 
-They are here because the game has a fixed set of each, and a page wanting a boost or episode icon should not need a second file to find one. Neither is a catalog that grows: five boosts and thirteen episodes, unchanged for years. Their icons and episode urls predate the move to cookierunhub.com and still point at cookierundb.com; nothing reads the urls, so they were left as written.
+They are here because the game has a fixed set of each, and a page wanting a boost or episode icon should not need a second file to find one. Neither is a catalog that grows: five boosts and thirteen episodes. Their icons come from cookierundb.com and the episode urls point there; nothing reads the urls.
 
 **The keys are authored, not assigned, and they are not wire values.** `src/lib/combi/codec.ts` carries its own character for an episode (`EPISODE_CHARS`) and its own letter for a boost (`BOOST_SLOT`); a code never carries `ep1`. So none of the id machinery above applies here, and an entry can be renamed, rekeyed or deleted without breaking a published code. `STATIC_KEY` requires a key to be lowercase and start with a letter, which keeps `serializeIndex`'s sorted order equal to the file's own order: a key that is a canonical integer string enumerates ahead of everything else whatever order it was written in.
 
@@ -86,17 +84,15 @@ What does check them is `verifyStructure`, through `staticProblems`: the key sha
 
 `verifyStructure` also checks that the file parses, that `fetchedAt` is `null` or an ISO 8601 instant, and that the file is byte-identical to what `serializeIndex` would write — `ordered()` fixes one field order for every entry so a sync rewrites no entry it did not change. `tests/scripts/utils/asset-ids.test.ts` runs it over the committed file, so `pnpm run test` fails on a broken index without anyone remembering a script. What it cannot catch is the site renumbering its own pages: then an id would still agree with its url, but the url would show a different entry. **Read `git diff public/assets/index.json` when a sync renames entries.**
 
-Counts as of this writing: 96 cookies, 103 pets, 1,179 treasures (903 site rows plus 276 blessed forms); 30 entries have no picture.
-
 ## Is the index still complete?
 
 `pnpm run verify:assets` answers that, and nothing else. It fetches the three sections, runs them through `entriesFrom` (so blessed forms count as the sync writes them), and compares each section's count against the entries this index carries without `retired: true`:
 
 ```
-fetched 2026-10-25T17:33:45.014Z
-cookies:    96 on site, 96 listed (0 retired) — ok
-pets:       103 on site, 103 listed (0 retired) — ok
-treasures:  1179 on site, 1179 listed (0 retired) — ok
+fetched <instant>
+cookies:    <n> on site, <n> listed (<r> retired) — ok
+pets:       <n> on site, <n> listed (<r> retired) — ok
+treasures:  <n> on site, <n> listed (<r> retired) — ok
 ```
 
 It exits non-zero on any mismatch, on an unreachable site, and on an index it cannot read. It does no structural checking — the suite owns that. Because it needs the network it is not in `pnpm run check` and not in `main.yml`; `.github/workflows/assets.yml` runs it weekly instead.
@@ -105,7 +101,7 @@ It exits non-zero on any mismatch, on an unreachable site, and on an index it ca
 
 `src/lib/combi/catalog.ts` reads `public/assets/index.json` through the `#assets/*` import mapping (`package.json`'s `imports` field) to resolve every id a loadout carries and to build the picker options. One id it resolves is not in the file: `anyIdFor` is `_` repeated to the section's width, the "anything fits here" a cookie, relay or pet slot can carry, deliberately outside the `[0-9A-Z]` alphabet every wire id is written in — so no catalog growth can collide with it. `labelFor` names it; `hasId` denies it, which keeps it out of every list built from the catalog. Its `staticImage` is the one reader of the two authored sections, and it reads only their pictures: display names come from `labels.ts`. `src/lib/combi/art.ts` maps each codec boost and episode to the key its icon is filed under, and uses `imageForKey` — which finds an entry's picture by its `key` rather than its wire id — to give each cookie power+ the faces of the cookies or pets it belongs to (`FairyCookie`, `MsDoReMi`, …) without the codec ever learning a cookie id. `tests/lib/combi/art.test.ts` pins those keys to real icons, so a rename on the site that changes a key fails the suite.
 
-`HIDDEN_TREASURE_FAMILIES` in `catalog.ts` is what `family` is for: `optionsFor("treasures")` leaves out a family it names (none today). A hidden or retired entry is still resolved by `nameFor`, `labelFor` and `hasId`, and a picker must append a carried id it does not offer to its own options before writing the pick, so opening a saved build never drops it (see the `project-combi-codec` skill).
+`HIDDEN_TREASURE_FAMILIES` in `catalog.ts` is what `family` is for: `optionsFor("treasures")` leaves out a family it names (it names none). A hidden or retired entry is still resolved by `nameFor`, `labelFor` and `hasId`, and a picker must append a carried id it does not offer to its own options before writing the pick, so opening a saved build never drops it (see the `project-combi-codec` skill).
 
 ## How it ships
 
@@ -113,6 +109,6 @@ Everything under `public/` is copied to the root of `dist/` unchanged, so an ico
 
 `index.json` is the exception in the other direction. A page that imports `#assets/index.json` gets it bundled into its JavaScript like any other module, so serving it as a file too would be 400 KB for nothing. `public/.assetsignore` lists `assets/index.json` (a path inside `dist/`), and Cloudflare's static assets upload skips what that file names: the build still writes `dist/assets/index.json`, but the deploy leaves it out. `tests/build/output.test.ts` builds the site and checks both halves — an icon is in `dist/assets/`, and `dist/.assetsignore` names the index.
 
-`public/assets/` is about 10 MB (882 treasure icon files, 6.6 MB, shared across 1,179 treasure entries; the 13 episode icons are a further 808 KB) and, unlike `dist/`, is committed on purpose: `catalog.ts` reads the index, so the sync output stays in the repository rather than being fetched per clone.
+`public/assets/` is about 10 MB, most of it treasure icons (a blessed form shares its unblessed form's file), and, unlike `dist/`, is committed on purpose: `catalog.ts` reads the index, so the sync output stays in the repository rather than being fetched per clone.
 
 `biome.json` ignores `public/` — reformatting generated sync output would bury every real diff.
