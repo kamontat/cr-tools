@@ -6,7 +6,7 @@ import { tick } from "svelte"
 import IconButton from "#components/atoms/IconButton.svelte"
 import ResizeEdge from "#components/atoms/ResizeEdge.svelte"
 import { RAIL_MIN_WIDTH } from "#lib/frame"
-import { clampWidth, defaultWidth, MIN_WIDTH, maxRatio, readWidth, writeWidth } from "#lib/panel-width"
+import { clampWidth, DEFAULT_WIDTH, MAX_RATIO, MIN_WIDTH, readWidth, writeWidth } from "#lib/panel-width"
 import { localStore } from "#lib/storage"
 
 interface Props {
@@ -64,7 +64,7 @@ let full = $state(false)
 let pull = $state(0)
 
 const layout = $derived(kind === "dialog" ? "dialog" : viewport >= RAIL_MIN_WIDTH ? "side" : "sheet")
-const width = $derived(clampWidth(chosen ?? readWidth(store, id) ?? defaultWidth(id), viewport, id))
+const width = $derived(clampWidth(chosen ?? readWidth(store, id) ?? DEFAULT_WIDTH, viewport))
 const titleId = $derived(`overlay-${id}-title`)
 
 let section = $state<HTMLElement | null>(null)
@@ -91,7 +91,7 @@ const onkeydown = (event: KeyboardEvent) => {
 }
 
 const resize = (next: number) => {
-	chosen = clampWidth(next, viewport, id)
+	chosen = clampWidth(next, viewport)
 }
 
 /* The sheet's handle: a tap toggles full height; a drag up past 70% of the screen snaps to it, one down 100px closes. */
@@ -192,7 +192,7 @@ const ongrabkeydown = (event: KeyboardEvent) => {
 				label={resizeLabel}
 				value={width}
 				min={MIN_WIDTH}
-				max={Math.round(viewport * maxRatio(id))}
+				max={Math.round(viewport * MAX_RATIO)}
 				onresize={resize}
 				oncommit={() => writeWidth(store, id, width)}
 				onreset={() => {

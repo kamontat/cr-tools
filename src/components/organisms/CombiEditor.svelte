@@ -247,6 +247,11 @@ function typingFocusout(event: FocusEvent) {
 
 // The ⋯ menu.
 let menuOpen = $state(false)
+/** Delete was pressed once and now asks to be pressed again; closing the menu takes the question back. */
+let arming = $state(false)
+$effect(() => {
+	if (!menuOpen) arming = false
+})
 let menuWrap = $state<HTMLElement | null>(null)
 let menu = $state<HTMLElement | null>(null)
 let moreButton = $state<HTMLButtonElement | null>(null)
@@ -291,6 +296,15 @@ function menuKeydown(event: KeyboardEvent) {
  * press at mousedown keeps focus where it is, so the click arrives.
  */
 const keepFocus = (event: MouseEvent) => event.preventDefault()
+
+/** The first press asks, as a saved row's Delete does; the second, on the same item, deletes. */
+function deleteItem() {
+	if (!arming) {
+		arming = true
+		return
+	}
+	void choose(ondelete)
+}
 
 /** Runs a menu item; focus, still on the item, goes back to ⋯ if the editor is still there. */
 async function choose(action: () => void) {
@@ -421,8 +435,8 @@ function onclick(event: MouseEvent) {
 							</button>
 						{/if}
 						{#if editing}
-							<button type="button" role="menuitem" class="danger" onclick={() => choose(ondelete)}>
-								{m.combi.editor.delete}
+							<button type="button" role="menuitem" class="danger" class:armed={arming} onclick={deleteItem}>
+								{arming ? m.combi.editor.confirmDelete : m.combi.editor.delete}
 							</button>
 						{/if}
 					</div>
@@ -553,5 +567,13 @@ function onclick(event: MouseEvent) {
 
 .menu .danger {
 	color: var(--danger);
+}
+
+/* Armed, Delete fills in red, as a saved row's Delete for good does. */
+.menu .danger.armed,
+.menu .danger.armed:hover,
+.menu .danger.armed:focus-visible {
+	background: var(--danger);
+	color: var(--on-danger);
 }
 </style>

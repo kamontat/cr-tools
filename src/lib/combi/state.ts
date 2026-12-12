@@ -1,19 +1,14 @@
 /**
- * Where the page keeps the code between visits: in the address bar, so a code
- * is a link someone can send, and in `localStorage`, so closing the tab does
- * not throw the last build away.
+ * The code in the address bar, so a code is a link someone can send, with the
+ * note and rounds a shared link carries beside it; and the editor's last open
+ * tab, kept in `localStorage`.
  *
- * The link wins over the remembered code. Someone who followed a link asked for
- * that code; their own last build is still one Reset away.
- *
- * Every storage call is wrapped, the same rule `theme-toggle` follows: a browser
- * that refuses `localStorage` still has a working page for that visit.
+ * Every storage call is wrapped: a browser that refuses `localStorage` still
+ * has a working page for that visit.
  */
 
 import { type Round, readRoundParam, roundParam, roundsFromStats } from "./rounds"
 import { parseStat, putStat, type RunStats, STAT_FIELDS, type StatsDraft } from "./stats"
-
-export const STORAGE_KEY = "combi-name:code"
 
 /**
  * A shared link may carry a note and rounds after the code, as
@@ -126,20 +121,6 @@ export function shareHashFor(code: string, note: string, rounds: readonly Round[
 	return `${hashFor(canonical)}${NOTE_MARK}${params.join("&")}`
 }
 
-export function storedCode(storage: Storage): string | null {
-	try {
-		return storage.getItem(STORAGE_KEY)
-	} catch {
-		return null
-	}
-}
-
-export function rememberCode(storage: Storage, code: string): void {
-	try {
-		storage.setItem(STORAGE_KEY, code)
-	} catch {}
-}
-
 /**
  * Which tab was open in the editor. A view preference
  * rather than part of the build, so it is kept apart from the code and never
@@ -168,8 +149,4 @@ export function rememberTab(storage: Storage, tab: TabName): void {
 	try {
 		storage.setItem(TAB_KEY, tab)
 	} catch {}
-}
-
-export function startingCode(hash: string, storage: Storage): string | null {
-	return codeInHash(hash) ?? storedCode(storage)
 }

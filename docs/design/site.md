@@ -88,7 +88,8 @@ are none), and a card per tool.
   changes.
 - **Header**: "New code" or "Edit code", Copy, Share (in place, under the code), Save (or
   Update when the build differs from the saved code), and ⋯ with Type a code, Reset, Save as
-  new and Delete. Ctrl or Cmd+Enter saves.
+  new and Delete (two presses, as on a row; closing the menu takes the first back). Ctrl or
+  Cmd+Enter saves.
 - **The code**: the 10 characters as tiles, a one-line summary, and the full code under it.
   Each part of the code jumps to the field that writes it.
 - **Type a code** reads a code back into the build, dropping every space as it is typed and
@@ -105,9 +106,9 @@ are none), and a card per tool.
 ### Rounds
 
 A saved code keeps a list of rounds, each with score, money, exp, boxes (0–5) and time in
-seconds, all optional. The run log edits them as a table with an average row. The list shows
-each stat's average, rounded for reading, and for boxes the most common count with its
-share, such as `2 (80%)`.
+seconds, all optional. The run log edits them as a table with an average row. The average
+row and the list show each stat's average, rounded for reading, and for boxes the most common
+count with its share, such as `2 (80%)`.
 
 ### Sharing
 

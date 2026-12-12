@@ -9,7 +9,7 @@ import { untrack } from "svelte"
 import Field from "#components/molecules/Field.svelte"
 import { addRound, removeRound, setNote, setRoundValue } from "#lib/combi/draft"
 import { issueText } from "#lib/combi/issues"
-import { averageOf, parseRoundValue, roundAverage } from "#lib/combi/rounds"
+import { averageOf, commonBoxes, parseRoundValue, roundAverage } from "#lib/combi/rounds"
 import { DESCRIPTION_MAX } from "#lib/combi/saved"
 import { STAT_FIELDS, type StatField } from "#lib/combi/stats"
 
@@ -88,6 +88,13 @@ function cellInput(at: number, field: StatField, text: string) {
 
 const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 })
 const average = $derived(averageOf(draft.rounds))
+/** Boxes show as the list shows them: the most common count and its share of rounds. */
+const boxes = $derived(commonBoxes(draft.rounds))
+const averageText = (field: StatField) => {
+	if (field === "boxes") return boxes === null ? "" : `${boxes.boxes} (${boxes.percent}%)`
+	const value = average[field]
+	return value === undefined ? "" : whole.format(roundAverage(field, value))
+}
 </script>
 
 <Field id="{uid}-note" label={m.combi.editor.note} help={m.combi.help.note} helpLabel={m.combi.editor.help}>
@@ -155,7 +162,7 @@ const average = $derived(averageOf(draft.rounds))
 					<tr>
 						<th scope="row" class="number">{m.combi.list.average}</th>
 						{#each STAT_FIELDS as field (field)}
-							<td>{average[field] === undefined ? "" : whole.format(roundAverage(field, average[field]))}</td>
+							<td>{averageText(field)}</td>
 						{/each}
 						<td></td>
 					</tr>

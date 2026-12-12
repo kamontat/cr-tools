@@ -57,8 +57,9 @@ handle's names, which the caller passes in the page's language (`m.frame.close`,
 `open` is false.
 
 - `id` names the remembered width — `frame:panel-width:<id>` through `#lib/panel-width` —
-  and the title's id. `id="editor"` gets the editor's wider default (640px) and share (70%
-  of the window, 60% for the others); every width is clamped to at least 360px.
+  and the title's id. Every panel opens at 460px (`DEFAULT_WIDTH`) and may take 60% of the
+  window (`MAX_RATIO`), clamped to at least 360px. With `back` (the combi editor) it is the
+  page's own view, as wide as the page, with no width or resize handle of its own.
 - It is a `<section>` in the page's flow (the combi editor beside the saved list from
   1100px, `DOCK_MIN_WIDTH`), never a pop-up: no scrim, no focus trap, no scroll lock, and
   Escape from inside it calls `onclose` unless a control handled the key. Its left edge

@@ -2,7 +2,7 @@
 
 What changed in this project and why, newest first.
 
-## 2026-12-12: Codes ignore spaces, archive replacements by episode, and picture tiles and pop-up pickers in the editor, and docs that state only the current design
+## 2026-12-12: Codes ignore spaces, archive replacements by episode, and picture tiles and pop-up pickers in the editor, docs that state only the current design, and editor clean-ups
 
 ### Improvements
 
@@ -28,6 +28,17 @@ What changed in this project and why, newest first.
   spec are gone, and `AGENTS.md` and the project skills state only current facts.
   `tests/docs.test.ts` keeps `docs/` to those two documents and fails on any `docs/` path
   that does not exist.
+- The editor's unused panel width (640px default, 70% share) is gone, since the editor always
+  takes the page: every docked panel opens at 460px and may take 60% (`DEFAULT_WIDTH`,
+  `MAX_RATIO`), and `clampWidth` no longer takes an id. The unread `combi-name:code` storage
+  key and its helpers (`storedCode`, `rememberCode`, `startingCode`) are gone from `state.ts`.
+
+### Bug fixes
+
+- The Run log's average row shows boxes as the saved list does, the most common count and its
+  share like `3 (67%)`, instead of the mean.
+- Delete in the editor's ⋯ menu asks first, as a saved row's Delete does: the first press
+  turns it into a red Delete for good, the second deletes, and closing the menu takes it back.
 
 ### Decisions
 

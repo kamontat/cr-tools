@@ -230,11 +230,10 @@ exists to model exactly those four, for a code that needs to carry them anyway.
 
 ## Where a code lives between visits
 
-`state.ts` reads and writes a code in two places, neither trusted on the way back in: the
-address bar (`codeInHash`, `hashFor`), so a build is a link someone can send, and
-`localStorage` under `combi-name:code` (`storedCode`, `rememberCode`), so closing the tab
-does not throw the last build away. `startingCode` lets a link win over the remembered code.
-A shared link's hash is `#CODE?note=…&round=:12000::3:245&round=:15000` (`shareHashFor`):
+`state.ts` reads and writes a code in the address bar (`codeInHash`, `hashFor`), never
+trusted on the way back in, so a build is a link someone can send; a code kept between visits
+lives in the saved list (`saved.ts`), and `localStorage` holds only the editor's last tab
+(`storedTab`, `rememberTab`). A shared link's hash is `#CODE?note=…&round=:12000::3:245&round=:15000` (`shareHashFor`):
 the note is base64url of its UTF-8 bytes, so no space, `+` or `%` gives a chat app a place to
 cut the link, and a value that does not read is no note (`noteInHash`); each round rides as
 one `round=` parameter (`roundsInHash`). A link with no `round=` may carry

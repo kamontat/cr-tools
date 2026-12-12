@@ -62,7 +62,7 @@ test("✕ removes its own round", async () => {
 	expect(cell(1, "money").value).toBe("2")
 })
 
-test("the Average row averages only filled-in values, rounded for each stat", () => {
+test("the Average row averages only filled-in values, rounded for each stat, and shows boxes as the list does", () => {
 	let draft = addRound(addRound(addRound(newDraft())))
 	draft = setRoundValue(draft, 0, "money", 10000)
 	draft = setRoundValue(draft, 1, "money", 15001)
@@ -71,7 +71,18 @@ test("the Average row averages only filled-in values, rounded for each stat", ()
 	const average = screen.getByRole("row", { name: new RegExp(en.combi.list.average) })
 	const cells = within(average).getAllByRole("cell")
 	// Score, money, exp, boxes, time, and the ✕ column; the row's header is "Average".
-	expect(cells.map((c) => c.textContent?.trim())).toEqual(["", "12,500", "", "0", "", ""])
+	expect(cells.map((c) => c.textContent?.trim())).toEqual(["", "12,500", "", "0 (100%)", "", ""])
+})
+
+test("the Average row's boxes are the most common count and its share, not the mean", () => {
+	let draft = addRound(addRound(addRound(newDraft())))
+	draft = setRoundValue(draft, 0, "boxes", 3)
+	draft = setRoundValue(draft, 1, "boxes", 3)
+	draft = setRoundValue(draft, 2, "boxes", 0)
+	setup(draft)
+	const average = screen.getByRole("row", { name: new RegExp(en.combi.list.average) })
+	const cells = within(average).getAllByRole("cell")
+	expect(cells[3]?.textContent?.trim()).toBe("3 (67%)")
 })
 
 test("every cell has a name, for the browser to fill and restore", async () => {
