@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-20T02:15:42.124Z",
+  "fetchedAt": "2026-12-16T13:42:14.774Z",
   "cookies": {
     "10": {
       "name": "Cheesecake Cookie",
@@ -582,6 +582,18 @@
       "url": "https://www.cookierunhub.com/en/encyclopedia/cookies/97",
       "image": "cookies/ube_ice_cookie.webp",
       "key": "UbeIceCookie"
+    },
+    "2Q": {
+      "name": "Choco Seolgi Cookie",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/cookies/98",
+      "image": "cookies/game_item_270f98437e.webp",
+      "key": "ChocoSeolgiCookie"
+    },
+    "2R": {
+      "name": "Snowpal Cookie",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/cookies/99",
+      "image": "cookies/game_item_b1070219c0.webp",
+      "key": "SnowpalCookie"
     }
   },
   "pets": {
@@ -1208,6 +1220,12 @@
       "url": "https://www.cookierunhub.com/en/encyclopedia/pets/104",
       "image": "pets/dj.webp",
       "key": "Dj"
+    },
+    "2X": {
+      "name": "Choco Rollmap",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/pets/105",
+      "image": "pets/game_item_6c8faf7a6f.webp",
+      "key": "ChocoRollmap"
     }
   },
   "treasures": {
@@ -11339,6 +11357,141 @@
       ],
       "key": "Dj"
     },
+    "0Q1": {
+      "name": "Sporty Windbreaker",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/937",
+      "image": "treasures/game_item_89ea219e94.webp",
+      "family": "gacha",
+      "type": "N",
+      "targets": [
+        "0Q4",
+        "IQ4"
+      ],
+      "key": "SportyWindbreaker"
+    },
+    "0Q2": {
+      "name": "Unused Fall Stationery",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/938",
+      "image": "treasures/game_item_feff87205f.webp",
+      "family": "gacha",
+      "type": "N",
+      "targets": [
+        "0Q5",
+        "IQ5"
+      ],
+      "key": "UnusedFallStationery"
+    },
+    "0Q3": {
+      "name": "Multicolor Ball Pen",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/939",
+      "image": "treasures/game_item_ff9906b323.webp",
+      "family": "gacha",
+      "type": "N",
+      "targets": [
+        "0Q6",
+        "IQ6"
+      ],
+      "key": "MulticolorBallPen"
+    },
+    "0Q4": {
+      "name": "Game Item Dc01bb30f2",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/940",
+      "image": "treasures/game_item_dc01bb30f2.webp",
+      "family": "gacha",
+      "type": "E",
+      "source": "0Q1",
+      "key": "GameItemDc01bb30f2"
+    },
+    "0Q5": {
+      "name": "#941",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/941",
+      "image": "treasures/game_item_87c8fcd480.webp",
+      "family": "gacha",
+      "type": "E",
+      "source": "0Q2",
+      "key": "941"
+    },
+    "0Q6": {
+      "name": "Artisanal Fountain Pen",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/942",
+      "image": "treasures/game_item_ce365f10a5.webp",
+      "family": "gacha",
+      "type": "E",
+      "source": "0Q3",
+      "key": "ArtisanalFountainPen"
+    },
+    "0Q7": {
+      "name": "#943",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/943",
+      "image": "treasures/game_item_5eb40ec730.webp",
+      "family": "cookie",
+      "type": "N",
+      "targets": [
+        null,
+        null
+      ],
+      "key": "943"
+    },
+    "0Q8": {
+      "name": "Game Item 270f98437e",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/944",
+      "image": "treasures/game_item_270f98437e.webp",
+      "family": "cookie",
+      "type": "N",
+      "targets": [
+        null,
+        null
+      ],
+      "key": "GameItem270f98437e"
+    },
+    "0Q9": {
+      "name": "#945",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/945",
+      "image": null,
+      "family": "pet",
+      "type": "N",
+      "targets": [
+        null,
+        null
+      ],
+      "key": "945"
+    },
+    "0QA": {
+      "name": "#946",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/946",
+      "image": null,
+      "family": "limited",
+      "type": "N",
+      "targets": [
+        null,
+        null
+      ],
+      "key": "946"
+    },
+    "0QB": {
+      "name": "#947",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/947",
+      "image": null,
+      "family": "limited",
+      "type": "N",
+      "targets": [
+        null,
+        null
+      ],
+      "key": "947"
+    },
+    "0QC": {
+      "name": "#948",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/948",
+      "image": null,
+      "family": "limited",
+      "type": "N",
+      "targets": [
+        null,
+        null
+      ],
+      "key": "948"
+    },
     "I98": {
       "name": "Blessed Skeleton Necklace of Bravery",
       "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/332#blessed",
@@ -13849,6 +14002,33 @@
       "type": "B",
       "source": "0PX",
       "key": "BlessedGameItemFf61552265"
+    },
+    "IQ4": {
+      "name": "Blessed Game Item Dc01bb30f2",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/940#blessed",
+      "image": "treasures/game_item_dc01bb30f2.webp",
+      "family": "gacha",
+      "type": "B",
+      "source": "0Q1",
+      "key": "BlessedGameItemDc01bb30f2"
+    },
+    "IQ5": {
+      "name": "Blessed #941",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/941#blessed",
+      "image": "treasures/game_item_87c8fcd480.webp",
+      "family": "gacha",
+      "type": "B",
+      "source": "0Q2",
+      "key": "Blessed941"
+    },
+    "IQ6": {
+      "name": "Blessed Artisanal Fountain Pen",
+      "url": "https://www.cookierunhub.com/en/encyclopedia/treasures/942#blessed",
+      "image": "treasures/game_item_ce365f10a5.webp",
+      "family": "gacha",
+      "type": "B",
+      "source": "0Q3",
+      "key": "BlessedArtisanalFountainPen"
     }
   },
   "boosts": {
