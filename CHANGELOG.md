@@ -2,6 +2,17 @@
 
 What changed in this project and why, newest first.
 
+## 2026-12-16: New cookies, pet and treasures from cookierunhub
+
+### Features
+
+- The pickers offer two new cookies, Choco Seolgi Cookie (`2Q`) and Snowpal Cookie (`2R`),
+  and a new pet, Choco Rollmap (`2X`), synced from cookierunhub.com.
+- Fifteen new treasures: `0Q1` to `0QC` and the blessed forms `IQ4` to `IQ6`. Six of them
+  have no English name on the site yet and show its placeholder (`#941`,
+  `Game Item Dc01bb30f2`, …), and `0Q9` to `0QC` have no picture there yet; a later sync
+  picks up both.
+
 ## 2026-12-12: Codes ignore spaces, archive replacements by episode, and picture tiles and pop-up pickers in the editor, docs that state only the current design, and editor clean-ups
 
 ### Improvements
